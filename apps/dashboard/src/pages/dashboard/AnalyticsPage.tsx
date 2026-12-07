@@ -70,6 +70,13 @@ export default function AnalyticsPage() {
   const topDocument = documentStats?.[0]?.name ?? '—'
   const peakDay = peakDays?.[0]?.day ?? '—'
 
+  // Derived detail for the summary-card captions and hover tooltips.
+  // Every figure below is an all-time aggregate from the backend (no date filter).
+  const topDoc = documentStats?.[0] as { name: string; count: number; released: number } | undefined
+  const peak = peakDays?.[0] as { day: string; count: number } | undefined
+  const totalReq = requestStats?.total ?? 0
+  const releasedCount = requestStats?.byStatus?.released ?? 0
+
   const reportDate = new Date().toLocaleDateString('en-PH', {
     year: 'numeric', month: 'long', day: 'numeric',
   })
@@ -118,12 +125,16 @@ export default function AnalyticsPage() {
           bg="bg-[#F9F0F0]"
           value={requestStats?.total ?? 0}
           label="Total Requests"
+          caption="All requests to date"
+          hint={`Cumulative number of document requests ever filed, across all statuses, as of ${reportDate}.`}
         />
         <StatCard
           icon={<TrendingUp className="w-6 h-6 text-green-600" />}
           bg="bg-green-50"
           value={`${requestStats?.completionRate ?? 0}%`}
           label="Completion Rate"
+          caption="Released ÷ all requests"
+          hint={`Share of all requests that reached the Released status: ${releasedCount} of ${totalReq} requests, all time.`}
         />
         <StatCard
           icon={<BarChart2 className="w-6 h-6 text-blue-600" />}
@@ -131,13 +142,25 @@ export default function AnalyticsPage() {
           value={topDocument}
           label="Top Document"
           small
+          caption={topDoc ? `${topDoc.count} request${topDoc.count === 1 ? '' : 's'} · all time` : undefined}
+          hint={
+            topDoc
+              ? `Most-requested document across all records. ${topDoc.name}: ${topDoc.count} total request(s), of which ${topDoc.released} released. All time.`
+              : 'Most-requested document across all records (all time).'
+          }
         />
         <StatCard
           icon={<Calendar className="w-6 h-6 text-purple-600" />}
           bg="bg-purple-50"
           value={peakDay}
-          label="Busiest Day"
+          label="Busiest Weekday"
           small
+          caption="By request volume · all time"
+          hint={
+            peak
+              ? `${peak.day} is the busiest weekday across all records, with ${peak.count} request(s) filed on that day of the week. This is an all-time weekday pattern, not a specific week.`
+              : 'The weekday with the most requests across all records. This is an all-time weekday pattern, not a specific week.'
+          }
         />
       </div>
 
@@ -250,11 +273,11 @@ export default function AnalyticsPage() {
           <div className="grid grid-cols-4 gap-3 px-6 pt-5">
             <div className="rounded-lg p-3 text-center" style={{ background: '#F9F0F0' }}>
               <p className="text-2xl font-black" style={{ color: '#7B1113' }}>{requestStats?.total ?? 0}</p>
-              <p className="text-xs text-gray-500 mt-0.5">Total Requests</p>
+              <p className="text-xs text-gray-500 mt-0.5">Total Requests (all time)</p>
             </div>
             <div className="rounded-lg p-3 text-center bg-green-50">
               <p className="text-2xl font-black text-green-700">{requestStats?.completionRate ?? 0}%</p>
-              <p className="text-xs text-gray-500 mt-0.5">Completion Rate</p>
+              <p className="text-xs text-gray-500 mt-0.5">Completion Rate (released ÷ total)</p>
             </div>
             <div className="rounded-lg p-3 text-center bg-amber-50">
               <p className="text-2xl font-black text-amber-600">{requestStats?.byStatus?.pending ?? 0}</p>
