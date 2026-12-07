@@ -123,21 +123,37 @@ export class AnalyticsService {
     const requests = await this.requestRepository.find({
       order: { requestedAt: 'ASC' },
     });
-  
+
     const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
     const dayCounts: Record<string, number> = {};
-    dayNames.forEach(d => dayCounts[d] = 0);
-  
+    dayNames.forEach((d) => (dayCounts[d] = 0));
+
+    // Also count requests per specific calendar date (local time),
+    // so we can report the single busiest day, not just the busiest weekday.
+    const dateCounts: Record<string, number> = {};
+
     for (const req of requests) {
-      const day = dayNames[new Date(req.requestedAt).getDay()];
-      dayCounts[day]++;
+      const d = new Date(req.requestedAt);
+      dayCounts[dayNames[d.getDay()]]++;
+
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      dateCounts[key] = (dateCounts[key] ?? 0) + 1;
     }
-  
-    const sorted = Object.entries(dayCounts)
+
+    // Busiest weekday across all records (the recurring pattern).
+    const byWeekday = Object.entries(dayCounts)
       .map(([day, count]) => ({ day, count }))
       .sort((a, b) => b.count - a.count);
-  
-    return sorted;
+
+    // The single calendar date with the most requests (a concrete peak).
+    let peakDate: { date: string; count: number } | null = null;
+    for (const [date, count] of Object.entries(dateCounts)) {
+      if (!peakDate || count > peakDate.count) {
+        peakDate = { date, count };
+      }
+    }
+
+    return { byWeekday, peakDate };
   }
 
   async getMonthlyTrend() {

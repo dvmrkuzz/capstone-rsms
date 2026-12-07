@@ -67,13 +67,25 @@ export default function AnalyticsPage() {
         .map(([name, value]) => ({ name, value: value as number }))
     : []
 
+  // Percentage per status, used in the legend and tooltip so no labels float over the chart.
+  const statusTotal = statusPieData.reduce((s, d) => s + d.value, 0)
+  const statusPct: Record<string, number> = Object.fromEntries(
+    statusPieData.map((d) => [d.name, statusTotal > 0 ? Math.round((d.value / statusTotal) * 100) : 0]),
+  )
+
   const topDocument = documentStats?.[0]?.name ?? '—'
-  const peakDay = peakDays?.[0]?.day ?? '—'
+  const peakDay = peakDays?.byWeekday?.[0]?.day ?? '—'
 
   // Derived detail for the summary-card captions and hover tooltips.
   // Every figure below is an all-time aggregate from the backend (no date filter).
   const topDoc = documentStats?.[0] as { name: string; count: number; released: number } | undefined
-  const peak = peakDays?.[0] as { day: string; count: number } | undefined
+  const peak = peakDays?.byWeekday?.[0] as { day: string; count: number } | undefined
+  const peakDate = peakDays?.peakDate as { date: string; count: number } | null | undefined
+  const peakDateLabel = peakDate
+    ? new Date(`${peakDate.date}T00:00:00`).toLocaleDateString('en-PH', {
+        year: 'numeric', month: 'short', day: 'numeric',
+      })
+    : null
   const totalReq = requestStats?.total ?? 0
   const releasedCount = requestStats?.byStatus?.released ?? 0
 
@@ -155,10 +167,14 @@ export default function AnalyticsPage() {
           value={peakDay}
           label="Busiest Weekday"
           small
-          caption="By request volume · all time"
+          caption={peakDateLabel ? `Peak day: ${peakDateLabel}` : 'By request volume · all time'}
           hint={
             peak
-              ? `${peak.day} is the busiest weekday across all records, with ${peak.count} request(s) filed on that day of the week. This is an all-time weekday pattern, not a specific week.`
+              ? `${peak.day} is the busiest weekday across all records, with ${peak.count} request(s) filed on ${peak.day}s in total. This is an all-time weekday pattern, not a specific week.${
+                  peakDate && peakDateLabel
+                    ? ` The single busiest day so far was ${peakDateLabel}, with ${peakDate.count} request(s).`
+                    : ''
+                }`
               : 'The weekday with the most requests across all records. This is an all-time weekday pattern, not a specific week.'
           }
         />
@@ -182,24 +198,33 @@ export default function AnalyticsPage() {
 
         <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-5">
           <h3 className="font-bold text-gray-800 mb-4">Requests by Status</h3>
-          <ResponsiveContainer width="100%" height={220}>
+          <ResponsiveContainer width="100%" height={260}>
             <PieChart>
               <Pie
                 data={statusPieData}
                 cx="50%"
-                cy="50%"
-                innerRadius={55}
-                outerRadius={90}
+                cy="45%"
+                innerRadius={52}
+                outerRadius={82}
+                paddingAngle={2}
                 dataKey="value"
-                label={({ name, percent }) => `${name} ${((percent ?? 0) * 100).toFixed(0)}%`}
-                labelLine={false}
               >
                 {statusPieData.map((entry) => (
                   <Cell key={entry.name} fill={STATUS_COLORS[entry.name] ?? '#9CA3AF'} />
                 ))}
               </Pie>
-              <Tooltip />
-              <Legend iconSize={10} />
+              <Tooltip
+                formatter={(value, name) => [
+                  `${value} request${value === 1 ? '' : 's'} · ${statusPct[String(name)] ?? 0}%`,
+                  String(name),
+                ]}
+              />
+              <Legend
+                iconSize={10}
+                verticalAlign="bottom"
+                height={46}
+                formatter={(value) => `${value} ${statusPct[String(value)] ?? 0}%`}
+              />
             </PieChart>
           </ResponsiveContainer>
         </div>
