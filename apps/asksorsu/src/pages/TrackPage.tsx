@@ -23,7 +23,16 @@ const STATUS_CONFIG: Record<string, {
     bg: 'bg-blue-50 border-blue-200',
     icon: Clock,
   },
-  ready: {
+  // Keys must match the backend RequestStatus values (service-request.entity.ts).
+  // A status missing here leaves the result card blank on this page.
+  forwarded_to_main: {
+    label: 'At Main Campus',
+    description: 'Your request has been forwarded to the Main Campus Registrar and is being processed there.',
+    color: 'text-indigo-700',
+    bg: 'bg-indigo-50 border-indigo-200',
+    icon: Clock,
+  },
+  ready_for_pickup: {
     label: 'Ready for Pickup',
     description: 'Your document is ready. Please visit the Registrar\'s Office with a valid ID.',
     color: 'text-teal-700',
@@ -182,7 +191,7 @@ export default function TrackPage() {
           </div>
 
           {/* Ready for pickup notice */}
-          {result.status === 'ready' && (
+          {result.status === 'ready_for_pickup' && (
             <div className="bg-teal-50 border border-teal-200 rounded-xl p-4 text-sm text-teal-800">
               <p className="font-semibold mb-1">📋 Ready for Pickup</p>
               <p>Please proceed to the Registrar's Office and present a valid ID to claim your document.</p>
