@@ -1,0 +1,31 @@
+name: Tests
+
+# Regression gate: re-runs every automated test and builds every frontend on
+# each push and pull request, so a change in one module cannot silently break
+# another.
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Backend unit tests
+        run: npm test -w backend
+      - name: Backend HTTP integration tests
+        run: npm run test:e2e -w backend
+      - name: Build the API
+        run: npm run build -w backend
+      - name: Build the Dashboard, Kiosk and Portal
+        run: |
+          npm run build -w dashboard
+          npm run build -w kiosk
+          npm run build -w asksorsu
