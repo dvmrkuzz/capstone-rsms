@@ -24,6 +24,8 @@ import { FaqModule } from './modules/faq/faq.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { AssistantModule } from './modules/assistant/assistant.module';
 import { Booking } from './database/entities/booking.entity';
+import { AppController } from './app.controller';
+import { AppService } from './app.service';
 
 @Module({
   imports: [
@@ -83,7 +85,9 @@ import { Booking } from './database/entities/booking.entity';
     AnalyticsModule,
     AssistantModule,
   ],
+  controllers: [AppController],
   providers: [
+    AppService,
     {
       provide: APP_INTERCEPTOR,
       useClass: AuditInterceptor,
