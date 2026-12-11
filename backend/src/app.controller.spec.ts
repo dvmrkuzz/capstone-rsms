@@ -19,4 +19,12 @@ describe('AppController', () => {
       expect(appController.getHello()).toBe('Hello World!');
     });
   });
+
+  describe('health', () => {
+    it('reports status ok with an ISO timestamp', () => {
+      const result = appController.health();
+      expect(result.status).toBe('ok');
+      expect(new Date(result.time).toISOString()).toBe(result.time);
+    });
+  });
 });
