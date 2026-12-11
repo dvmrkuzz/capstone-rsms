@@ -57,7 +57,7 @@ Roles: `admin` sees everything; `staff` sees the daily operations pages.
 - AskSorSU chat assistant that answers questions about Registrar services and request status
 
 ### AI features
-Both the Dashboard's AI analytics report and the AskSorSU chat assistant use **Anthropic Claude** through the `@anthropic-ai/sdk` package (default model `claude-haiku-4-5`, configurable with `ANTHROPIC_MODEL`). The assistant retrieves context from the Registrar's Citizen's Charter (`backend/knowledge-base/`), the FAQs and the announcements, using local embeddings (`@xenova/transformers`) and LangChain documents. Without `ANTHROPIC_API_KEY` the rest of the system still works: the chat assistant answers with a fallback message and the AI report returns an error.
+Both the Dashboard's AI analytics report and the AskSorSU chat assistant use **Anthropic Claude** through the `@anthropic-ai/sdk` package (default model `claude-haiku-4-5`, configurable with `ANTHROPIC_MODEL`). The assistant retrieves context from the Registrar's Citizen's Charter (`backend/knowledge-base/`), the FAQs and the announcements, using local embeddings (`@xenova/transformers`) and LangChain documents. Without `ANTHROPIC_API_KEY` the rest of the system still works: the chat assistant shows the matching knowledge-base excerpts instead of a written answer, and the AI report returns an error.
 
 ---
 
