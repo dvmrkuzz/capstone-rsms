@@ -2,7 +2,13 @@ const { Client } = require('pg');
 const bcrypt = require('bcrypt');
 
 const EMAIL = 'superadmin@sorsu.edu.ph';
-const PASSWORD = process.env.ADMIN_PASSWORD || 'ChangeMe123!';
+// No built-in default: a known default password would let anyone who has
+// read this public repository sign in as the administrator.
+const PASSWORD = process.env.ADMIN_PASSWORD;
+if (!PASSWORD || PASSWORD.length < 12) {
+  console.error('Set ADMIN_PASSWORD (at least 12 characters) before running this script.');
+  process.exit(1);
+}
 const FIRST = 'Super';
 const LAST = 'Admin';
 
@@ -29,7 +35,7 @@ const LAST = 'Admin';
 
   console.log('Superadmin ready:', res.rows[0]);
   console.log('Login email:', EMAIL);
-  console.log('Login password:', PASSWORD);
+  console.log('Password: the value of ADMIN_PASSWORD (not printed).');
   await client.end();
 })().catch((e) => {
   console.error('Failed:', e.message);

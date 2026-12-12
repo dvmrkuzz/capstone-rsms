@@ -77,20 +77,33 @@ describe('ServicesService (document requests)', () => {
   });
 
   describe('findByTracking', () => {
-    it('returns the request without the requester password data', async () => {
+    it('returns the status without any personal data of the requester', async () => {
       requestRepo.findOne.mockResolvedValue({
         id: 'req-1',
         trackingNumber: 'RSMS-20261211-1234',
+        status: RequestStatus.READY_FOR_PICKUP,
+        userId: 'u',
+        requesterEmail: 'walk-in@example.test',
+        documentType: { id: 'doc-1', name: 'Diploma', fee: 50 },
         user: {
           id: 'u',
           firstName: 'A',
           lastName: 'B',
           email: 'e',
+          studentId: '2021-0001',
           passwordHash: 'secret',
         },
       });
       const result = await service.findByTracking('RSMS-20261211-1234');
-      expect(result.user).not.toHaveProperty('passwordHash');
+      expect(result).toMatchObject({
+        trackingNumber: 'RSMS-20261211-1234',
+        status: RequestStatus.READY_FOR_PICKUP,
+        documentType: { name: 'Diploma' },
+      });
+      for (const field of ['user', 'userId', 'requesterEmail', 'id']) {
+        expect(result).not.toHaveProperty(field);
+      }
+      expect(JSON.stringify(result)).not.toMatch(/walk-in@|2021-0001|secret/);
     });
 
     it('throws Not Found for an unknown tracking number', async () => {
@@ -98,6 +111,41 @@ describe('ServicesService (document requests)', () => {
       await expect(
         service.findByTracking('RSMS-00000000-0000'),
       ).rejects.toBeInstanceOf(NotFoundException);
+    });
+  });
+
+  describe('findMyRequests (whose kiosk requests an account can see)', () => {
+    function queryBuilderMock() {
+      const qb: Record<string, jest.Mock> = {};
+      for (const m of ['leftJoinAndSelect', 'where', 'orWhere', 'orderBy', 'skip', 'take']) {
+        qb[m] = jest.fn(() => qb);
+      }
+      qb.getManyAndCount = jest.fn(async () => [[], 0]);
+      requestRepo.createQueryBuilder = jest.fn(() => qb);
+      return qb;
+    }
+
+    it('matches kiosk requests by email for a Google-verified account', async () => {
+      const qb = queryBuilderMock();
+      await service.findMyRequests({
+        ...student,
+        email: 'student@example.test',
+        googleId: 'google-123',
+      });
+      expect(qb.orWhere).toHaveBeenCalledWith(
+        'req.requester_email = :email',
+        { email: 'student@example.test' },
+      );
+    });
+
+    it('does not match by email for an account whose email was never verified', async () => {
+      const qb = queryBuilderMock();
+      await service.findMyRequests({
+        ...student,
+        email: 'someone-else@example.test',
+        googleId: null,
+      });
+      expect(qb.orWhere).not.toHaveBeenCalled();
     });
   });
 

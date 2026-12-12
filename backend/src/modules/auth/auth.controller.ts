@@ -4,6 +4,7 @@ import {
   } from '@nestjs/common';
   import { ConfigService } from '@nestjs/config';
   import { AuthGuard } from '@nestjs/passport';
+  import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
   import type { Response } from 'express';
   import { AuthService } from './auth.service';
   import { LoginDto, RegisterDto } from './dto';
@@ -18,13 +19,18 @@ import {
       private readonly configService: ConfigService,
     ) {}
 
+    // Rate limits (per client IP, per minute) slow down password guessing.
     @Post('login')
+    @UseGuards(ThrottlerGuard)
+    @Throttle({ default: { limit: 10, ttl: 60000 } })
     @HttpCode(HttpStatus.OK)
     async login(@Body() dto: LoginDto) {
       return this.authService.login(dto);
     }
 
     @Post('register')
+    @UseGuards(ThrottlerGuard)
+    @Throttle({ default: { limit: 5, ttl: 60000 } })
     @HttpCode(HttpStatus.CREATED)
     async register(@Body() dto: RegisterDto) {
       return this.authService.register(dto);
@@ -43,14 +49,17 @@ import {
     }
 
     @Post('set-pin')
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, ThrottlerGuard)
+    @Throttle({ default: { limit: 5, ttl: 60000 } })
     @HttpCode(HttpStatus.OK)
     async setPin(@CurrentUser() user: User, @Body('pin') pin: string) {
       return this.authService.setPin(user.id, pin);
     }
 
+    // A 6-digit PIN has only a million values, so guesses must be limited.
     @Post('verify-pin')
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, ThrottlerGuard)
+    @Throttle({ default: { limit: 5, ttl: 60000 } })
     @HttpCode(HttpStatus.OK)
     async verifyPin(@CurrentUser() user: User, @Body('pin') pin: string) {
       return this.authService.verifyPin(user.id, pin);

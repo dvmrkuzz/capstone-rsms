@@ -14,7 +14,10 @@
     "asksorsu": "npm run dev -w asksorsu"
   },
   "allowScripts": {
-    "bcrypt@6.0.0": true,
-    "sharp@0.32.6": true
+    "bcrypt@6.0.0": true
+  },
+  "overrides": {
+    "sharp": "^0.35.6",
+    "protobufjs": "^7.6.6"
   }
 }

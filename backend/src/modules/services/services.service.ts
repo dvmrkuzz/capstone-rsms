@@ -90,10 +90,36 @@ import {
     async findByTracking(trackingNumber: string): Promise<any> {
       const request = await this.requestRepository.findOne({
         where: { trackingNumber },
-        relations: { user: true, documentType: true },
+        relations: { documentType: true },
       });
       if (!request) throw new NotFoundException('Tracking number not found');
-      return this.sanitizeRequest(request);
+      return this.toPublicTrackingView(request);
+    }
+
+    /**
+     * The tracking endpoint is public and tracking numbers follow a short,
+     * predictable pattern, so it returns only what the Portal's Track page
+     * shows. The requester's name, email, student ID and account id are left
+     * out so that guessing a tracking number reveals no personal data.
+     */
+    private toPublicTrackingView(request: ServiceRequest) {
+      return {
+        trackingNumber: request.trackingNumber,
+        status: request.status,
+        documentType: request.documentType
+          ? { name: request.documentType.name }
+          : null,
+        copies: request.copies,
+        pages: request.pages,
+        isExpress: request.isExpress,
+        purpose: request.purpose,
+        assessedFee: request.assessedFee,
+        remarks: request.remarks,
+        rejectionReason: request.rejectionReason,
+        requestedAt: request.requestedAt,
+        completedAt: request.completedAt,
+        updatedAt: request.updatedAt,
+      };
     }
   
      async findMyRequests(user: User, page = 1, limit = 10) {
@@ -107,7 +133,11 @@ import {
       .leftJoinAndSelect('req.documentType', 'documentType')
       .where('req.user_id = :userId', { userId: user.id });
 
-    if (user.email) {
+    // Kiosk requests carry only a typed-in email, so they are matched by email
+    // only for accounts whose email Google has verified. A password account
+    // registered with someone else's email must not see that person's
+    // kiosk requests.
+    if (user.email && user.googleId) {
       qb.orWhere('req.requester_email = :email', { email: user.email });
     }
 

@@ -16,6 +16,7 @@ import {
   const SENSITIVE_FIELDS = [
     'password', 'passwordHash', 'currentPassword',
     'newPassword', 'confirmPassword', 'token', 'secret',
+    'pin', 'pinHash', 'accessToken',
   ];
   
   @Injectable()

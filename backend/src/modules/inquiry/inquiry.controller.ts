@@ -3,6 +3,7 @@ import {
   Param, Query, UseGuards, ParseUUIDPipe,
   ParseIntPipe, DefaultValuePipe,
 } from '@nestjs/common';
+import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import { InquiryService } from './inquiry.service';
 import { CreateInquiryDto, FeedbackDto } from './dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
@@ -44,11 +45,15 @@ export class InquiryController {
   }
 
   @Post()
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
   create(@Body() dto: CreateInquiryDto) {
     return this.inquiryService.create(dto);
   }
 
   @Patch(':id/feedback')
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
   submitFeedback(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: FeedbackDto,
