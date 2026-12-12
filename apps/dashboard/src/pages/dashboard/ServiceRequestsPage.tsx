@@ -290,10 +290,10 @@ export default function ServiceRequestsPage() {
             <div className="h-1 w-10 rounded mb-4" style={{ background: '#7B1113' }} />
             <h3 className="font-bold text-gray-800 mb-1">Reject Request</h3>
             <p className="text-sm text-gray-500 mb-4 font-mono">{rejectTarget.trackingNumber}</p>
-            <label className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>
+            <label htmlFor="servicerequests-reject-reason" className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>
               Why is this request being rejected? *
             </label>
-            <textarea
+            <textarea id="servicerequests-reject-reason"
               value={rejectionReason}
               onChange={e => setRejectionReason(e.target.value)}
               rows={3}

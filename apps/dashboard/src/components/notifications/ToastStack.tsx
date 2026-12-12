@@ -16,7 +16,16 @@ export default function ToastStack() {
         return (
           <div
             key={t.id}
+            role="button"
+            tabIndex={0}
             onClick={() => { t.onClick?.(); dismiss(t.id) }}
+            onKeyDown={(e) => {
+              if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+                e.preventDefault()
+                t.onClick?.()
+                dismiss(t.id)
+              }
+            }}
             className="toast-enter bg-white rounded-xl shadow-lg border border-gray-100 border-l-4 p-4 flex gap-3 items-start cursor-pointer hover:shadow-xl transition-shadow"
             style={{ borderLeftColor: '#C9A84C' }}
           >

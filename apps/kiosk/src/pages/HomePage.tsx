@@ -4,6 +4,10 @@ import { FileText, Package, ArrowRight, } from 'lucide-react'
 import logo from '../assets/logo.png'
 type VisitorType = 'student' | 'alumni' | 'non_student'
 
+// Focuses an input once when it mounts (same effect as the autoFocus attribute).
+// Defined at module level so React calls it only on mount, not on every render.
+const focusOnMount = (el: HTMLInputElement | null) => el?.focus()
+
 const VISITOR_TYPES: { value: VisitorType; label: string; hint: string }[] = [
   { value: 'student', label: 'Student', hint: 'Currently enrolled' },
   { value: 'alumni', label: 'Alumni', hint: 'Already graduated' },
@@ -120,22 +124,22 @@ export default function HomePage() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-bold mb-2" style={{ color: '#7B1113' }}>
+                  <label htmlFor="home-first-name" className="block text-sm font-bold mb-2" style={{ color: '#7B1113' }}>
                     First Name *
                   </label>
-                  <input
+                  <input id="home-first-name"
                     value={details.firstName}
                     onChange={e => setDetails({ ...details, firstName: e.target.value })}
                     className="w-full px-4 py-3.5 border-2 border-gray-200 rounded-xl text-base focus:outline-none focus:border-red-800 transition"
                     placeholder="Juan"
-                    autoFocus
+                    ref={focusOnMount}
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-bold mb-2" style={{ color: '#7B1113' }}>
+                  <label htmlFor="home-last-name" className="block text-sm font-bold mb-2" style={{ color: '#7B1113' }}>
                     Last Name *
                   </label>
-                  <input
+                  <input id="home-last-name"
                     value={details.lastName}
                     onChange={e => setDetails({ ...details, lastName: e.target.value })}
                     className="w-full px-4 py-3.5 border-2 border-gray-200 rounded-xl text-base focus:outline-none focus:border-red-800 transition"
@@ -146,10 +150,10 @@ export default function HomePage() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-bold mb-2" style={{ color: '#7B1113' }}>
+                  <label htmlFor="home-contact-number" className="block text-sm font-bold mb-2" style={{ color: '#7B1113' }}>
                     Contact Number *
                   </label>
-              <input
+              <input id="home-contact-number"
                     value={details.contactNumber}
                     onChange={e => setDetails({ ...details, contactNumber: e.target.value.replace(/\D/g, '').slice(0, 11) })}
                     className="w-full px-4 py-3.5 border-2 border-gray-200 rounded-xl text-base focus:outline-none focus:border-red-800 transition"
@@ -158,10 +162,10 @@ export default function HomePage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-bold mb-2" style={{ color: '#7B1113' }}>
+                  <label htmlFor="home-id-number" className="block text-sm font-bold mb-2" style={{ color: '#7B1113' }}>
                     ID Number <span className="text-gray-400 font-normal">(optional)</span>
                   </label>
-                  <input
+                  <input id="home-id-number"
                     value={details.idNumber}
                     onChange={e => setDetails({ ...details, idNumber: e.target.value })}
                     className="w-full px-4 py-3.5 border-2 border-gray-200 rounded-xl text-base focus:outline-none focus:border-red-800 transition"
@@ -171,9 +175,9 @@ export default function HomePage() {
               </div>
 
               <div>
-                <label className="block text-sm font-bold mb-2" style={{ color: '#7B1113' }}>
+                <p className="block text-sm font-bold mb-2" style={{ color: '#7B1113' }}>
                   I am a *
-                </label>
+                </p>
                 <div className="grid grid-cols-3 gap-3">
                   {VISITOR_TYPES.map(t => {
                     const selected = details.visitorType === t.value

@@ -238,10 +238,10 @@ export default function FAQsPage() {
             </h3>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>
+                <label htmlFor="faqs-question" className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>
                   Question *
                 </label>
-                <textarea
+                <textarea id="faqs-question"
                   value={form.question}
                   onChange={e => setForm({ ...form, question: e.target.value })}
                   rows={2}
@@ -250,10 +250,10 @@ export default function FAQsPage() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>
+                <label htmlFor="faqs-answer" className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>
                   Answer *
                 </label>
-                <textarea
+                <textarea id="faqs-answer"
                   value={form.answer}
                   onChange={e => setForm({ ...form, answer: e.target.value })}
                   rows={5}
@@ -263,10 +263,10 @@ export default function FAQsPage() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>
+                  <label htmlFor="faqs-category" className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>
                     Category
                   </label>
-                  <input
+                  <input id="faqs-category"
                     value={form.category}
                     onChange={e => setForm({ ...form, category: e.target.value })}
                     list="categories"
@@ -280,13 +280,13 @@ export default function FAQsPage() {
                   </datalist>
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>
+                  <label htmlFor="faqs-sort-order" className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>
                     Sort Order
                   </label>
-                  <input
+                  <input id="faqs-sort-order"
                     type="number"
                     value={form.sortOrder}
-                    onChange={e => setForm({ ...form, sortOrder: parseInt(e.target.value) || 0 })}
+                    onChange={e => setForm({ ...form, sortOrder: Number.parseInt(e.target.value) || 0 })}
                     className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-800"
                     placeholder="0"
                   />

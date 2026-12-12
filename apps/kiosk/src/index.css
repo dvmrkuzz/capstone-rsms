@@ -1,7 +1,8 @@
 @import "tailwindcss";
 @media print {
   @page {
-    size: 80mm auto;
+    /* Receipt width (80 mm thermal roll) is set by the printer's paper size.
+       "size: 80mm auto" was not valid CSS, so browsers already ignored it. */
     margin: 0;
   }
   body {

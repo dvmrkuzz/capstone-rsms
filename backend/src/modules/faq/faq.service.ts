@@ -69,7 +69,7 @@ export class FaqService {
       where: { isActive: true },
     });
     const cats = [...new Set(faqs.map(f => f.category).filter(Boolean))] as string[];
-    return cats.sort();
+    return cats.sort((a, b) => a.localeCompare(b));
   }
 
   async findOne(id: string): Promise<FAQ> {

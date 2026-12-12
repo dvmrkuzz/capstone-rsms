@@ -122,10 +122,10 @@ export default function LoginPage() {
 
             {/* Email */}
             <div>
-              <label className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>
+              <label htmlFor="login-email-address" className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>
                 Email Address
               </label>
-              <input
+              <input id="login-email-address"
                 {...register('email')}
                 type="email"
                 placeholder="you@sorsu.edu.ph"
@@ -139,11 +139,11 @@ export default function LoginPage() {
 
             {/* Password */}
             <div>
-              <label className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>
+              <label htmlFor="login-password" className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>
                 Password
               </label>
               <div className="relative">
-                <input
+                <input id="login-password"
                   {...register('password')}
                   type={showPassword ? 'text' : 'password'}
                   placeholder="••••••••"
