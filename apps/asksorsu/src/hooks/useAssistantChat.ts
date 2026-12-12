@@ -10,9 +10,14 @@ export interface ChatMessage {
 
 const SESSION_KEY = 'rsms_chat_session_id'
 
+// Session ids are always UUIDs we generated ourselves. Anything else found in
+// localStorage (tampered or corrupted) is discarded, so only a well-formed id
+// is ever put into a request URL.
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
 function getSessionId(): string {
   let id = localStorage.getItem(SESSION_KEY)
-  if (!id) {
+  if (!id || !UUID_PATTERN.test(id)) {
     id = crypto.randomUUID()
     localStorage.setItem(SESSION_KEY, id)
   }
@@ -53,7 +58,7 @@ export function useAssistantChat() {
       try {
         const res = isAuthenticated
           ? await api.get('/inquiries/mine')
-          : await api.get(`/inquiries/session/${sessionId.current}`)
+          : await api.get(`/inquiries/session/${encodeURIComponent(sessionId.current)}`)
         if (cancelled) return
         const history = inquiriesToMessages(res.data ?? [])
         setMessages(history.length ? history : [{ role: 'bot', text: ASSISTANT_GREETING }])
@@ -62,7 +67,7 @@ export function useAssistantChat() {
       }
     }
 
-    load()
+    void load()
     return () => { cancelled = true }
   }, [isAuthenticated, token])
 

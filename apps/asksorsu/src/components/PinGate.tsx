@@ -5,6 +5,10 @@ import api from '../lib/api'
 // Session-wide unlock flag (stays until browser tab/session ends or logout)
 const UNLOCK_KEY = 'rsms_pin_unlocked'
 
+// Focuses an input once when it mounts (same effect as the autoFocus attribute).
+// Defined at module level so React calls it only on mount, not on every render.
+const focusOnMount = (el: HTMLInputElement | null) => el?.focus()
+
 export default function PinGate({ children }: { children: React.ReactNode }) {
   const [unlocked, setUnlocked] = useState(sessionStorage.getItem(UNLOCK_KEY) === 'true')
   const [hasPin, setHasPin] = useState<boolean | null>(null)
@@ -82,7 +86,7 @@ export default function PinGate({ children }: { children: React.ReactNode }) {
               onKeyDown={e => e.key === 'Enter' && handleVerify()}
               placeholder="••••••"
               className="w-full text-center text-2xl tracking-[0.5em] px-3 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-red-800"
-              autoFocus
+              ref={focusOnMount}
             />
             {error && <p className="text-xs text-red-600 mt-2">{error}</p>}
                         <button onClick={handleVerify} disabled={busy}
@@ -112,7 +116,7 @@ export default function PinGate({ children }: { children: React.ReactNode }) {
               onChange={e => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
               placeholder="New 6-digit PIN"
               className="w-full text-center text-xl tracking-[0.3em] px-3 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-red-800 mb-3"
-              autoFocus
+              ref={focusOnMount}
             />
             <input
               type="password"

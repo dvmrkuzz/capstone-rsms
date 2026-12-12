@@ -13,10 +13,17 @@ export default function ImageGallery({ images, alt = '' }: { images: string[]; a
 
   const extra = images.length - 1
 
+  // Keyboard support for the clickable preview and backdrop (Enter / Space).
+  const onActivateKey = (action: () => void) => (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); action() }
+  }
+
   return (
     <>
       {/* Preview: 1 big image, with "+N more" overlay if there are more */}
-      <div className="mt-3 relative rounded-xl overflow-hidden border border-gray-100 cursor-pointer" onClick={() => open(0)}>
+      <div className="mt-3 relative rounded-xl overflow-hidden border border-gray-100 cursor-pointer"
+        role="button" tabIndex={0} aria-label="Open image viewer"
+        onClick={() => open(0)} onKeyDown={onActivateKey(() => open(0))}>
         <img src={images[0]} alt={alt} className="w-full max-h-96 object-cover" />
         {extra > 0 && (
           <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
@@ -27,7 +34,10 @@ export default function ImageGallery({ images, alt = '' }: { images: string[]; a
 
       {/* Fullscreen viewer */}
       {viewerIndex !== null && (
-        <div className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center" onClick={close}>
+        <div className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center"
+          role="button" tabIndex={0} aria-label="Close image viewer"
+          onClick={close}
+          onKeyDown={(e) => { if (e.key === 'Escape') close(); else onActivateKey(close)(e) }}>
           <button onClick={(e) => { e.stopPropagation(); close() }}
             className="absolute top-4 right-4 text-white p-2 rounded-full hover:bg-white/10">
             <X className="w-6 h-6" />

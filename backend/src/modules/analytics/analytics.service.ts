@@ -114,7 +114,7 @@ export class AnalyticsService {
       today: todayCount,
       byPurpose: purposeGroups.map(p => ({
         purpose: p.purpose,
-        count: parseInt(p.count),
+        count: Number.parseInt(p.count),
       })),
     };
   }

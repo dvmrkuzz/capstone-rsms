@@ -152,10 +152,10 @@ export default function PickUpPage() {
 
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-5">
             <div>
-              <label className="block text-base font-bold mb-2" style={{ color: '#7B1113' }}>
+              <label htmlFor="pickup-tracking-code" className="block text-base font-bold mb-2" style={{ color: '#7B1113' }}>
                 Tracking Code <span className="text-gray-400 font-normal text-sm">(optional)</span>
               </label>
-              <input
+              <input id="pickup-tracking-code"
                 value={trackingCode}
                 onChange={e => setTrackingCode(e.target.value.toUpperCase())}
                 className="w-full px-5 py-4 border-2 border-gray-200 rounded-xl text-base font-mono focus:outline-none focus:border-red-800 transition"

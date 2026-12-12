@@ -231,8 +231,8 @@ export default function VisitorsPage() {
             <h3 className="font-bold text-gray-800 mb-5">Manual Check-In</h3>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>Full Name *</label>
-                <input
+                <label htmlFor="visitors-full-name" className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>Full Name *</label>
+                <input id="visitors-full-name"
                   value={form.visitorName}
                   onChange={e => setForm({ ...form, visitorName: e.target.value })}
                   className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-800"
@@ -240,8 +240,8 @@ export default function VisitorsPage() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>Visitor Type *</label>
-                <select
+                <label htmlFor="visitors-visitor-type" className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>Visitor Type *</label>
+                <select id="visitors-visitor-type"
                   value={form.visitorType}
                   onChange={e => setForm({ ...form, visitorType: e.target.value })}
                   className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-800"
@@ -253,8 +253,8 @@ export default function VisitorsPage() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>Contact</label>
-                  <input
+                  <label htmlFor="visitors-contact" className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>Contact</label>
+                  <input id="visitors-contact"
                     value={form.contactNumber}
                     onChange={e => setForm({ ...form, contactNumber: e.target.value })}
                     className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-800"
@@ -262,8 +262,8 @@ export default function VisitorsPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>Student ID</label>
-                  <input
+                  <label htmlFor="visitors-student-id" className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>Student ID</label>
+                  <input id="visitors-student-id"
                     value={form.studentId}
                     onChange={e => setForm({ ...form, studentId: e.target.value })}
                     className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-800"
@@ -272,8 +272,8 @@ export default function VisitorsPage() {
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>Purpose *</label>
-                <select
+                <label htmlFor="visitors-purpose" className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>Purpose *</label>
+                <select id="visitors-purpose"
                   value={form.purpose}
                   onChange={e => setForm({ ...form, purpose: e.target.value })}
                   className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-800"
@@ -284,8 +284,8 @@ export default function VisitorsPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>Notes</label>
-                <input
+                <label htmlFor="visitors-notes" className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>Notes</label>
+                <input id="visitors-notes"
                   value={form.notes}
                   onChange={e => setForm({ ...form, notes: e.target.value })}
                   className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-800"

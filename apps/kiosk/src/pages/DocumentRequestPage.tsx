@@ -426,10 +426,10 @@ export default function DocumentRequestPage() {
 
                         <div className="bg-white rounded-2xl shadow-sm borderborder-gray-100 p-6 space-y-5">
               <div>
-                <label className="block text-base font-bold mb-2" style={{ color: '#7B1113' }}>
+                <label htmlFor="documentrequest-email-address" className="block text-base font-bold mb-2" style={{ color: '#7B1113' }}>
                   Email Address *
                 </label>
-                <input
+                <input id="documentrequest-email-address"
                   type="email"
                   value={requestDetails.email}
                   onChange={e => setRequestDetails(d => ({ ...d, email: e.target.value }))}
@@ -442,9 +442,9 @@ export default function DocumentRequestPage() {
               </div>
 
               <div>
-                <label className="block text-base font-bold mb-2"style={{ color: '#7B1113' }}>
+                <p className="block text-base font-bold mb-2"style={{ color: '#7B1113' }}>
                   Number of Copies *
-                </label>
+                </p>
                 <div className="flex items-center gap-4">
                   <button
                     onClick={() => setRequestDetails(d => ({ ...d, copies: Math.max(1, d.copies - 1) }))}
@@ -465,9 +465,9 @@ export default function DocumentRequestPage() {
               {/* Page count, for documents charged per page */}
               {selectedDoc?.pagesBased && (
                 <div>
-                  <label className="block text-base font-bold mb-2" style={{ color: '#7B1113' }}>
+                  <p className="block text-base font-bold mb-2" style={{ color: '#7B1113' }}>
                     Number of Pages *
-                  </label>
+                  </p>
                   <div className="flex items-center gap-4">
                     <button
                       onClick={() => setPages(p => Math.max(1, p - 1))}
@@ -491,9 +491,9 @@ export default function DocumentRequestPage() {
               {/* Express lane */}
               {selectedDoc?.expressFee != null && (
                 <div>
-                  <label className="block text-base font-bold mb-2" style={{ color: '#7B1113' }}>
+                  <p className="block text-base font-bold mb-2" style={{ color: '#7B1113' }}>
                     Processing Lane
-                  </label>
+                  </p>
                   <div className="grid grid-cols-2 gap-2">
                     <button
                       onClick={() => setIsExpress(false)}
@@ -560,9 +560,9 @@ export default function DocumentRequestPage() {
               )}
 
               <div>
-                <label className="block text-base font-bold mb-2" style={{ color: '#7B1113' }}>
+                <p className="block text-base font-bold mb-2" style={{ color: '#7B1113' }}>
                   Purpose / Reason *
-                </label>
+                </p>
                 <div className="grid grid-cols-2 gap-2 mb-3">
                   {[
                     'Employment Application',

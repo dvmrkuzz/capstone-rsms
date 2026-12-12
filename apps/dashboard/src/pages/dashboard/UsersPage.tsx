@@ -157,30 +157,30 @@ export default function UsersPage() {
             <div className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold mb-1" style={{ color: '#7B1113' }}>First Name</label>
-                  <input value={form.firstName} onChange={e => setForm({ ...form, firstName: e.target.value })}
+                  <label htmlFor="users-first-name" className="block text-xs font-semibold mb-1" style={{ color: '#7B1113' }}>First Name</label>
+                  <input id="users-first-name" value={form.firstName} onChange={e => setForm({ ...form, firstName: e.target.value })}
                     className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-800" />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold mb-1" style={{ color: '#7B1113' }}>Last Name</label>
-                  <input value={form.lastName} onChange={e => setForm({ ...form, lastName: e.target.value })}
+                  <label htmlFor="users-last-name" className="block text-xs font-semibold mb-1" style={{ color: '#7B1113' }}>Last Name</label>
+                  <input id="users-last-name" value={form.lastName} onChange={e => setForm({ ...form, lastName: e.target.value })}
                     className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-800" />
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-semibold mb-1" style={{ color: '#7B1113' }}>Email</label>
-                <input type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })}
+                <label htmlFor="users-email" className="block text-xs font-semibold mb-1" style={{ color: '#7B1113' }}>Email</label>
+                <input id="users-email" type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })}
                   className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-800" />
               </div>
               <div>
-                <label className="block text-xs font-semibold mb-1" style={{ color: '#7B1113' }}>Password</label>
-                <input type="password" value={form.password} onChange={e => setForm({ ...form, password: e.target.value })}
+                <label htmlFor="users-password" className="block text-xs font-semibold mb-1" style={{ color: '#7B1113' }}>Password</label>
+                <input id="users-password" type="password" value={form.password} onChange={e => setForm({ ...form, password: e.target.value })}
                   className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-800" />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold mb-1" style={{ color: '#7B1113' }}>Role</label>
-                  <select value={form.role} onChange={e => setForm({ ...form, role: e.target.value as UserRole })}
+                  <label htmlFor="users-role" className="block text-xs font-semibold mb-1" style={{ color: '#7B1113' }}>Role</label>
+                  <select id="users-role" value={form.role} onChange={e => setForm({ ...form, role: e.target.value as UserRole })}
                     className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-800">
                     <option value="staff">Staff</option>
                     <option value="admin">Admin</option>
@@ -188,8 +188,8 @@ export default function UsersPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold mb-1" style={{ color: '#7B1113' }}>Student ID</label>
-                  <input value={form.studentId} onChange={e => setForm({ ...form, studentId: e.target.value })}
+                  <label htmlFor="users-student-id" className="block text-xs font-semibold mb-1" style={{ color: '#7B1113' }}>Student ID</label>
+                  <input id="users-student-id" value={form.studentId} onChange={e => setForm({ ...form, studentId: e.target.value })}
                     className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-800"
                     placeholder="Optional" />
                 </div>

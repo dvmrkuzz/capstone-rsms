@@ -106,11 +106,11 @@ export default function TrackPage() {
 
       {/* Search Box */}
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-        <label className="block text-sm font-semibold mb-2" style={{ color: '#7B1113' }}>
+        <label htmlFor="track-tracking-code" className="block text-sm font-semibold mb-2" style={{ color: '#7B1113' }}>
           Tracking Code
         </label>
         <div className="flex gap-3">
-          <input
+          <input id="track-tracking-code"
             value={trackingNumber}
             onChange={e => setTrackingNumber(e.target.value.toUpperCase())}
             onKeyDown={e => e.key === 'Enter' && handleTrack()}

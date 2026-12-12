@@ -17,7 +17,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - name: Backend unit tests
         run: npm test -w backend
       - name: Backend HTTP integration tests

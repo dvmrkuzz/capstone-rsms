@@ -52,4 +52,7 @@ async function bootstrap() {
   await app.listen(port, '0.0.0.0');
   console.log(`RSMS backend running on port ${port} (${nodeEnv})`);
 }
-bootstrap();
+bootstrap().catch((err) => {
+  console.error('RSMS backend failed to start', err);
+  process.exit(1);
+});

@@ -199,22 +199,22 @@ export default function AnnouncementsPage() {
             <h3 className="font-bold text-gray-800 mb-5">{editingId ? 'Edit Announcement' : 'New Announcement'}</h3>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>Title</label>
-                <input value={form.title} onChange={e => setForm({ ...form, title: e.target.value })}
+                <label htmlFor="announcements-title" className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>Title</label>
+                <input id="announcements-title" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })}
                   className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-800"
                   placeholder="Announcement title" />
               </div>
               <div>
-                <label className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>Content</label>
-                <textarea value={form.content} onChange={e => setForm({ ...form, content: e.target.value })}
+                <label htmlFor="announcements-content" className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>Content</label>
+                <textarea id="announcements-content" value={form.content} onChange={e => setForm({ ...form, content: e.target.value })}
                   rows={4}
                   className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-800 resize-none"
                   placeholder="Announcement content..." />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>Target Audience</label>
-                  <select value={form.target} onChange={e => setForm({ ...form, target: e.target.value })}
+                  <label htmlFor="announcements-target-audience" className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>Target Audience</label>
+                  <select id="announcements-target-audience" value={form.target} onChange={e => setForm({ ...form, target: e.target.value })}
                     className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-800">
                     <option value="all">All</option>
                     <option value="students">Students</option>
@@ -223,15 +223,15 @@ export default function AnnouncementsPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>Expires At (optional)</label>
-                  <input type="date" value={form.expiresAt} onChange={e => setForm({ ...form, expiresAt: e.target.value })}
+                  <label htmlFor="announcements-expires-at" className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>Expires At (optional)</label>
+                  <input id="announcements-expires-at" type="date" value={form.expiresAt} onChange={e => setForm({ ...form, expiresAt: e.target.value })}
                     className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-800" />
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>Images (optional, up to 4)</label>
-                <input type="file" accept="image/*" multiple onChange={handleImageChange}
+                <label htmlFor="announcements-images" className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>Images (optional, up to 4)</label>
+                <input id="announcements-images" type="file" accept="image/*" multiple onChange={handleImageChange}
                   className="w-full text-sm text-gray-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-red-50 file:text-red-800 hover:file:bg-red-100" />
                 {imageError && <p className="text-xs text-red-600 mt-1">{imageError}</p>}
                 {form.imageBase64List.length > 0 && (
