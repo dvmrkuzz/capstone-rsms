@@ -71,7 +71,7 @@ export default function DocumentRequestPage() {
   // details in router state -- by a refresh, a bookmark, or a direct URL --
   // return to the welcome screen rather than submitting an incomplete record.
   useEffect(() => {
-    if (!visitor?.firstName) void navigate('/', { replace: true })
+    if (!visitor?.firstName) navigate('/', { replace: true })
   }, [visitor, navigate])
 
   const firstName = visitor?.firstName ?? ''
@@ -326,7 +326,7 @@ export default function DocumentRequestPage() {
         subtitle={step === 'doc-type' ? 'Step 1 of 2 — Select document type' : 'Step 2 of 2 — Request details'}
         onBack={() => {
           if (step === 'request-details') setStep('doc-type')
-          else void navigate('/')
+          else navigate('/')
         }}
         steps={{ total: 2, current: step === 'doc-type' ? 1 : 2 }}
       />

@@ -46,7 +46,7 @@ export default function LoginPage() {
       }
 
       setAuth(user, accessToken)
-      void navigate('/dashboard')
+      navigate('/dashboard')
     } catch (err: unknown) {
       const response = isAxiosError(err) ? err.response : undefined
       const status = response?.status

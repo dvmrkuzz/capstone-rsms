@@ -4,8 +4,8 @@
 // repository root, and ts-jest picks it up from there. TypeScript 6 rejects
 // two settings in tsconfig.json (implicit rootDir, baseUrl), so the tests
 // compile with tsconfig.spec.json, which sets them explicitly.
-// <rootDir> is src/, so the spec tsconfig sits one level up.
-const tsconfig = '<rootDir>/../tsconfig.spec.json';
+// The spec tsconfig sits next to this file.
+const tsconfig = `${__dirname}/tsconfig.spec.json`;
 
 /** @type {import('jest').Config} */
 module.exports = {

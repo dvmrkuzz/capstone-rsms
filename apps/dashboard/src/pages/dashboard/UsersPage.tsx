@@ -33,7 +33,7 @@ export default function UsersPage() {
       setForm({ firstName: '', lastName: '', email: '', password: '', role: 'staff', studentId: '' })
       setFormError('')
     },
-    onError: (err: unknown) => setFormError(apiErrorMessage(err, 'Failed to create user')),
+    onError: (err: unknown) => { setFormError(apiErrorMessage(err, 'Failed to create user')) },
   })
 
   const deactivate = useMutation({

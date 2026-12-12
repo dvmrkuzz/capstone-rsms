@@ -9,6 +9,8 @@ import { JwtStrategy } from './jwt.strategy';
 import { GoogleStrategy } from './google.strategy';
 import { User } from '../../database/entities/user.entity';
 
+type JwtExpiresIn = NonNullable<JwtModuleOptions['signOptions']>['expiresIn'];
+
 @Module({
   imports: [
     TypeOrmModule.forFeature([User]),
@@ -18,15 +20,11 @@ import { User } from '../../database/entities/user.entity';
       inject: [ConfigService],
       useFactory: (config: ConfigService) => {
         const secret = config.get<string>('jwt.secret');
-        const expiresIn = config.get<string>('jwt.expiresIn') ?? '8h';
+        // e.g. '8h'; validated by jsonwebtoken at sign time.
+        const expiresIn = config.get<JwtExpiresIn>('jwt.expiresIn') ?? '8h';
         return {
           secret,
-          signOptions: {
-            // e.g. '8h'; validated by jsonwebtoken at sign time.
-            expiresIn: expiresIn as NonNullable<
-              JwtModuleOptions['signOptions']
-            >['expiresIn'],
-          },
+          signOptions: { expiresIn },
         };
       },
     }),

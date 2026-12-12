@@ -28,7 +28,7 @@ export default function PickUpPage() {
   // details in router state -- by a refresh, a bookmark, or a direct URL --
   // return to the welcome screen rather than submitting an incomplete record.
   useEffect(() => {
-    if (!visitor?.firstName) void navigate('/', { replace: true })
+    if (!visitor?.firstName) navigate('/', { replace: true })
   }, [visitor, navigate])
 
   const firstName = visitor?.firstName ?? ''
