@@ -29,12 +29,12 @@ export default function AnnouncementsPage() {
   })
 
   const save = useMutation({
-    mutationFn: (payload: any) =>
+    mutationFn: (payload: Record<string, unknown>) =>
       editingId
         ? api.patch(`/announcements/${editingId}`, payload)
         : api.post('/announcements', payload),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['announcements'] })
+      void queryClient.invalidateQueries({ queryKey: ['announcements'] })
       closeModal()
     },
   })

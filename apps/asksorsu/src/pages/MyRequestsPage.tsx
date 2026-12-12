@@ -45,7 +45,7 @@ export default function MyRequestsPage() {
 
   useEffect(() => {
     if (!isAuthenticated) {
-      navigate('/login')
+      void navigate('/login')
       return
     }
     api.get('/service-requests/my-requests', { params: { limit: 50 } })

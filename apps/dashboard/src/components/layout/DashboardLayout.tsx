@@ -31,7 +31,7 @@ export default function DashboardLayout() {
 
   const handleLogout = () => {
     clearAuth()
-    navigate('/login')
+    void navigate('/login')
   }
 
   return (
@@ -163,7 +163,7 @@ export default function DashboardLayout() {
             </div>
             <div className="w-9 h-9 rounded-full flex items-center justify-center text-white text-sm font-bold"
               style={{ background: 'linear-gradient(135deg, #7B1113, #A01515)' }}>
-              {user?.firstName?.[0]}{user?.lastName?.[0]}
+              {user?.firstName[0]}{user?.lastName[0]}
             </div>
           </div>
         </header>

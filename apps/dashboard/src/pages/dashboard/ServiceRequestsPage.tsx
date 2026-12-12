@@ -66,8 +66,8 @@ export default function ServiceRequestsPage() {
     mutationFn: ({ id, status, rejectionReason }: { id: string; status: RequestStatus; rejectionReason?: string }) =>
       api.patch(`/service-requests/${id}/status`, { status, rejectionReason }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['service-requests'] })
-      queryClient.invalidateQueries({ queryKey: ['requests-summary'] })
+      void queryClient.invalidateQueries({ queryKey: ['service-requests'] })
+      void queryClient.invalidateQueries({ queryKey: ['requests-summary'] })
       setRejectTarget(null)
       setRejectionReason('')
       setConfirmTarget(null)

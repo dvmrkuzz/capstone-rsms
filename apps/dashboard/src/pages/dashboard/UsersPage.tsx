@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { UserPlus, UserX, UserCheck } from 'lucide-react'
-import api from '../../lib/api'
+import api, { apiErrorMessage } from '../../lib/api'
 import PageHeader from '../../components/ui/PageHeader'
 import type { User, UserRole } from '../../types'
 import { useAuthStore } from '../../store/auth.store'
@@ -25,15 +25,15 @@ export default function UsersPage() {
   })
 
   const createUser = useMutation({
-    mutationFn: (data: any) => api.post('/users', data),
+    mutationFn: (data: typeof form) => api.post('/users', data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['users'] })
-      queryClient.invalidateQueries({ queryKey: ['users-count'] })
+      void queryClient.invalidateQueries({ queryKey: ['users'] })
+      void queryClient.invalidateQueries({ queryKey: ['users-count'] })
       setShowCreate(false)
       setForm({ firstName: '', lastName: '', email: '', password: '', role: 'staff', studentId: '' })
       setFormError('')
     },
-    onError: (err: any) => setFormError(err.response?.data?.message ?? 'Failed to create user'),
+    onError: (err: unknown) => setFormError(apiErrorMessage(err, 'Failed to create user')),
   })
 
   const deactivate = useMutation({

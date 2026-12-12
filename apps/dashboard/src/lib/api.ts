@@ -28,7 +28,7 @@ api.interceptors.response.use(
       localStorage.removeItem('rsms_token')
       localStorage.removeItem('rsms_user')
       if (window.location.pathname !== '/login') {
-        window.location.href = '/login'
+        window.location.assign('/login')
       }
     }
     return Promise.reject(error)
@@ -36,3 +36,12 @@ api.interceptors.response.use(
 )
 
 export default api
+/**
+ * The API's error message for a failed request, or the fallback when the
+ * request never got a response or the response carries no message.
+ */
+export function apiErrorMessage(err: unknown, fallback: string): string {
+  const data: unknown = axios.isAxiosError(err) ? err.response?.data : undefined
+  const message = (data as { message?: string } | undefined)?.message
+  return message ?? fallback
+}

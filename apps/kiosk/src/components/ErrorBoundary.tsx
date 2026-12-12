@@ -20,7 +20,7 @@ export class ErrorBoundary extends Component<Props, State> {
             <h2 className="font-black text-xl text-gray-800 mb-2">Something went wrong</h2>
             <p className="text-sm text-gray-500 mb-6 font-mono break-words">{this.state.message}</p>
             <button
-              onClick={() => window.location.href = '/'}
+              onClick={() => { window.location.assign('/') }}
               className="px-6 py-3 text-white rounded-xl font-bold"
               style={{ background: '#7B1113' }}
             >

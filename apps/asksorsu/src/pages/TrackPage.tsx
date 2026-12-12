@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Search, CheckCircle, Clock, Package, XCircle, AlertCircle } from 'lucide-react'
+import { Search, CheckCircle, Clock, Package, XCircle, AlertCircle, type LucideIcon } from 'lucide-react'
 import api from '../lib/api'
 
 const STATUS_CONFIG: Record<string, {
@@ -7,7 +7,7 @@ const STATUS_CONFIG: Record<string, {
   description: string
   color: string
   bg: string
-  icon: any
+  icon: LucideIcon
 }> = {
   pending: {
     label: 'Pending',
@@ -62,9 +62,22 @@ const STATUS_CONFIG: Record<string, {
   },
 }
 
+// What the public tracking endpoint returns (no personal data).
+interface TrackResult {
+  trackingNumber: string
+  status: string
+  documentType: { name: string } | null
+  copies: number
+  purpose: string | null
+  requestedAt: string
+  completedAt: string | null
+  remarks: string | null
+  rejectionReason: string | null
+}
+
 export default function TrackPage() {
   const [trackingNumber, setTrackingNumber] = useState('')
-  const [result, setResult] = useState<any>(null)
+  const [result, setResult] = useState<TrackResult | null>(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -113,12 +126,12 @@ export default function TrackPage() {
           <input id="track-tracking-code"
             value={trackingNumber}
             onChange={e => setTrackingNumber(e.target.value.toUpperCase())}
-            onKeyDown={e => e.key === 'Enter' && handleTrack()}
+            onKeyDown={e => { if (e.key === 'Enter') void handleTrack() }}
             placeholder="e.g. RSMS-20260101-0000"
             className="flex-1 px-4 py-3 border border-gray-200 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-red-800"
           />
           <button
-            onClick={handleTrack}
+            onClick={() => { void handleTrack() }}
             disabled={loading || !trackingNumber}
             className="px-6 py-3 text-white rounded-xl font-semibold disabled:opacity-50 transition flex items-center gap-2"
             style={{ background: '#7B1113' }}

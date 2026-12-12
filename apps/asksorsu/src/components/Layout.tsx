@@ -21,7 +21,7 @@ export default function Layout() {
 
   const handleSignOut = () => {
     clearAuth()
-    navigate('/')
+    void navigate('/')
   }
 
   return (

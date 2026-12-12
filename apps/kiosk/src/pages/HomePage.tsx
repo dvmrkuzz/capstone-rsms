@@ -66,7 +66,7 @@ export default function HomePage() {
     // Visitor details are passed through router state rather than the URL so
     // that personal information is not written into the address bar, the
     // browser history, or the back-button stack of a shared kiosk device.
-    navigate(`/${purpose}`, {
+    void navigate(`/${purpose}`, {
       state: {
         firstName: details.firstName,
         lastName: details.lastName,

@@ -37,12 +37,12 @@ export default function ChatWidget() {
 
   const handleSend = () => {
     if (!input.trim()) return
-    send(input)
+    void send(input)
     setInput('')
   }
 
   const handleQuickReply = (question: string) => {
-    send(question)
+    void send(question)
   }
 
   // The chat body: messages, quick replies, input. Shared by guest + gated views.

@@ -4,7 +4,17 @@ import { Shield } from 'lucide-react'
 import api from '../../lib/api'
 import PageHeader from '../../components/ui/PageHeader'
 
-const ACTION_COLORS: Record<string, string> = {
+// The fields of an audit log row this page shows.
+interface AuditLogRow {
+  id: string
+  action: string
+  createdAt: string
+  description?: string | null
+  entityName?: string | null
+  user: { firstName: string; lastName: string } | null
+}
+
+const ACTION_COLORS: Partial<Record<string, string>> = {
   create: 'bg-green-100 text-green-700',
   update: 'bg-blue-100 text-blue-700',
   delete: 'bg-red-100 text-red-700',
@@ -72,7 +82,7 @@ export default function AuditLogsPage() {
             ) : data?.data?.length === 0 ? (
               <tr><td colSpan={5} className="text-center py-10 text-gray-400">No audit logs found</td></tr>
             ) : (
-              data?.data?.map((log: any) => (
+              data?.data?.map((log: AuditLogRow) => (
                 <tr key={log.id} className="hover:bg-red-50/30 transition">
                   <td className="px-5 py-3 text-xs text-gray-500 whitespace-nowrap">
                     {new Date(log.createdAt).toLocaleString()}

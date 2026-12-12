@@ -1,9 +1,14 @@
 let sharedContext: AudioContext | null = null
 
 function getContext(): AudioContext | null {
-  const Ctor = window.AudioContext ?? (window as any).webkitAudioContext
+  // Older Safari only has the prefixed constructor; neither may exist.
+  const w = window as Window & {
+    AudioContext?: typeof AudioContext
+    webkitAudioContext?: typeof AudioContext
+  }
+  const Ctor = w.AudioContext ?? w.webkitAudioContext
   if (!Ctor) return null
-  if (!sharedContext) sharedContext = new Ctor()
+  sharedContext ??= new Ctor()
   return sharedContext
 }
 
