@@ -58,8 +58,9 @@ export class AiReportService {
   private buildPrompt(analytics: FullAnalytics): string {
     const { requestStats, documentStats, visitorStats, peakDays, monthlyTrend, userStats } = analytics;
 
-    // getPeakDays() returns { byWeekday, peakDate }; byWeekday is sorted busiest first.
-    const busiest = peakDays.byWeekday.at(0);
+    // getPeakDays() returns { byWeekday, peakDate }; byWeekday is sorted busiest
+    // first and lists every weekday, so skip zero counts (no requests yet).
+    const busiest = peakDays.byWeekday.find((d) => d.count > 0);
     const peakDay = busiest?.day ?? 'N/A';
     const currentMonth = new Date().toLocaleDateString('en-PH', { month: 'long', year: 'numeric' });
 
