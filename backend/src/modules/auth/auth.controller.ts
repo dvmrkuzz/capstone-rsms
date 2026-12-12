@@ -20,9 +20,11 @@ import {
     ) {}
 
     // Rate limits (per client IP, per minute) slow down password guessing.
+    // Login: 5 attempts per minute; the 6th is refused with HTTP 429 and the
+    // client stays blocked for one minute.
     @Post('login')
     @UseGuards(ThrottlerGuard)
-    @Throttle({ default: { limit: 10, ttl: 60000 } })
+    @Throttle({ default: { limit: 5, ttl: 60000, blockDuration: 60000 } })
     @HttpCode(HttpStatus.OK)
     async login(@Body() dto: LoginDto) {
       return this.authService.login(dto);

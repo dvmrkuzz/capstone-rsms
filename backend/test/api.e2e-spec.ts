@@ -38,6 +38,7 @@ import { FaqService } from '../src/modules/faq/faq.service';
 import { UsersController } from '../src/modules/users/users.controller';
 import { UsersService } from '../src/modules/users/users.service';
 import { User, UserRole } from '../src/database/entities/user.entity';
+import { configureTrustProxy } from '../src/common/http/trust-proxy';
 
 const JWT_SECRET = 'integration-test-secret';
 const PASSWORD = 'Test-Pass123';
@@ -225,6 +226,7 @@ describe('RSMS API integration (frontend to backend)', () => {
 
     app = moduleRef.createNestApplication();
     // Same settings as src/main.ts
+    configureTrustProxy(app);
     app.useGlobalPipes(
       new ValidationPipe({
         whitelist: true,
@@ -235,10 +237,13 @@ describe('RSMS API integration (frontend to backend)', () => {
     app.setGlobalPrefix('api/v1');
     await app.init();
 
+    // Setup logins come from their own client address so they do not use up
+    // the login rate limit (5 per minute) of the tests below.
     const login = async (email: string) =>
       (
         await request(app.getHttpServer())
           .post('/api/v1/auth/login')
+          .set('X-Forwarded-For', '192.0.2.1')
           .send({ email, password: PASSWORD })
           .expect(200)
       ).body.accessToken as string;
