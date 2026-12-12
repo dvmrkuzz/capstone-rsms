@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, Between } from 'typeorm';
+import { FindOptionsWhere, Repository, Between } from 'typeorm';
 import {
   VisitorLog,
   VisitorType,
@@ -11,6 +11,7 @@ import { ServiceRequest, RequestStatus } from '../../database/entities/service-r
 import { assessFees } from '../services/fee-assessment';
 import { DocumentType } from '../../database/entities/document-type.entity';
 import { KioskCheckinDto, AssessFeesDto } from './dto';
+import { blankToUndefined } from '../../common/utils/user-fields';
 
 @Injectable()
 export class VisitorsService {
@@ -46,14 +47,14 @@ export class VisitorsService {
     return `RSMS-${year}${month}${day}-${random}`;
   }
 
-  async kioskCheckin(dto: KioskCheckinDto): Promise<any> {
+  async kioskCheckin(dto: KioskCheckinDto) {
     const queueNumber = await this.generateQueueNumber();
 
     // Document requests generate a new tracking number; pick-ups carry the
     // tracking number the visitor presents at the kiosk.
     let trackingNumber: string | undefined =
       dto.purpose === VisitorPurpose.PICK_UP
-        ? dto.trackingNumber?.trim().toUpperCase() || undefined
+        ? blankToUndefined(dto.trackingNumber)?.toUpperCase()
         : undefined;
 
     if (dto.purpose === VisitorPurpose.DOCUMENT_REQUEST && dto.documentTypeId) {
@@ -81,7 +82,7 @@ export class VisitorsService {
             docType.pagesBased ? (dto.pages ?? null) : null,
             dto.isExpress ?? false,
           ).total,
-          purpose: dto.requestPurpose?.trim() || 'Walk-in kiosk request',
+          purpose: blankToUndefined(dto.requestPurpose) ?? 'Walk-in kiosk request',
           trackingNumber,
           remarks: dto.notes,
           requesterEmail: dto.email ?? null,
@@ -91,7 +92,10 @@ export class VisitorsService {
       }
     }
 
-    const visitorType = dto.visitorType ?? VisitorType.NON_STUDENT;
+    // The DTO requires visitorType, but the service is also called directly
+    // (e.g. in tests), so keep the documented default.
+    const visitorType =
+      (dto.visitorType as VisitorType | undefined) ?? VisitorType.NON_STUDENT;
 
     const visitor = this.visitorRepository.create({
       queueNumber,
@@ -122,7 +126,7 @@ export class VisitorsService {
 
   async findAll(page = 1, limit = 20, date?: string) {
     const skip = (page - 1) * limit;
-    const where: any = {};
+    const where: FindOptionsWhere<VisitorLog> = {};
 
     if (date) {
       const start = new Date(date);
@@ -141,16 +145,20 @@ export class VisitorsService {
     });
 
     return {
-      data: visitors.map((v) => ({
-        ...v,
-        servedBy: v.servedBy
-          ? {
-              id: v.servedBy.id,
-              firstName: v.servedBy.firstName,
-              lastName: v.servedBy.lastName,
-            }
-          : null,
-      })),
+      data: visitors.map((v) => {
+        // Nullable relation: not set until a staff member serves the visitor.
+        const servedBy = v.servedBy as VisitorLog['servedBy'] | null;
+        return {
+          ...v,
+          servedBy: servedBy
+            ? {
+                id: servedBy.id,
+                firstName: servedBy.firstName,
+                lastName: servedBy.lastName,
+              }
+            : null,
+        };
+      }),
       total,
       page,
       limit,
@@ -249,7 +257,7 @@ export class VisitorsService {
     };
   }
 
-  async getPublicDocumentTypes() {
+  getPublicDocumentTypes() {
     return this.documentTypeRepository.find({
       where: { isActive: true },
       order: { name: 'ASC' },
@@ -279,7 +287,7 @@ export class VisitorsService {
     };
   }
 
-  async getDocumentTypes() {
+  getDocumentTypes() {
   return this.documentTypeRepository.find({
     where: { isActive: true },
     order: { name: 'ASC' },

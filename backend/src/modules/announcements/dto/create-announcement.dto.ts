@@ -1,6 +1,6 @@
 import {
     IsString, IsEnum, IsOptional,
-    IsBoolean, IsDateString, MinLength, IsArray,
+    IsDateString, MinLength, IsArray,
   } from 'class-validator';
   import { AnnouncementTarget } from '../../../database/entities/announcement.entity';
   

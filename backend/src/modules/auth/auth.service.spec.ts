@@ -2,14 +2,17 @@ import { UnauthorizedException, ConflictException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { AuthService } from './auth.service';
-import { UserRole } from '../../database/entities/user.entity';
+import { User, UserRole } from '../../database/entities/user.entity';
 
 describe('AuthService (staff and admin login)', () => {
   const jwt = new JwtService({ secret: 'unit-test-secret' });
   const config = { get: jest.fn(() => 4) }; // low bcrypt cost keeps the tests fast
   let repo: Record<string, jest.Mock>;
   let service: AuthService;
-  let storedUser: any;
+  let storedUser: Pick<
+    User,
+    'id' | 'email' | 'firstName' | 'lastName' | 'role' | 'isActive' | 'passwordHash'
+  >;
 
   beforeAll(async () => {
     storedUser = {
@@ -26,11 +29,11 @@ describe('AuthService (staff and admin login)', () => {
   beforeEach(() => {
     repo = {
       findOne: jest.fn(),
-      update: jest.fn(async () => ({ affected: 1 })),
+      update: jest.fn(() => Promise.resolve({ affected: 1 })),
       create: jest.fn((v) => v),
-      save: jest.fn(async (v) => ({ id: 'new-user', ...v })),
+      save: jest.fn((v) => Promise.resolve({ id: 'new-user', ...v })),
     };
-    service = new AuthService(repo as any, jwt, config as any);
+    service = new AuthService(repo as never, jwt, config as never);
   });
 
   it('returns a signed token and the user role for valid credentials', async () => {
@@ -80,7 +83,7 @@ describe('AuthService (staff and admin login)', () => {
         lastName: 'B',
         email: storedUser.email,
         password: 'Another-Pass1',
-      } as any),
+      } as never),
     ).rejects.toBeInstanceOf(ConflictException);
   });
 

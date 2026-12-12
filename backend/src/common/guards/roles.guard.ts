@@ -13,7 +13,7 @@ import {
     constructor(private reflector: Reflector) {}
   
     canActivate(context: ExecutionContext): boolean {
-      const requiredRoles = this.reflector.getAllAndOverride<UserRole[]>(
+      const requiredRoles = this.reflector.getAllAndOverride<UserRole[] | undefined>(
         ROLES_KEY,
         [context.getHandler(), context.getClass()],
       );

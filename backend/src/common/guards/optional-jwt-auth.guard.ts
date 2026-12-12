@@ -6,7 +6,11 @@ import { AuthGuard } from '@nestjs/passport';
 // single route serve both guests and logged-in users.
 @Injectable()
 export class OptionalJwtAuthGuard extends AuthGuard('jwt') {
-  handleRequest(_err: any, user: any) {
-    return user || undefined;
+  handleRequest<TUser = unknown>(
+    _err: unknown,
+    user: TUser | false | null,
+  ): TUser | undefined {
+    if (!user) return undefined;
+    return user;
   }
 }

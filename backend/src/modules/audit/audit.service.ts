@@ -11,8 +11,8 @@ export interface CreateAuditLogDto {
   action: AuditAction;
   entityName: string;
   entityId?: string;
-  oldValue?: Record<string, any>;
-  newValue?: Record<string, any>;
+  oldValue?: Record<string, unknown>;
+  newValue?: Record<string, unknown>;
   ipAddress?: string;
   userAgent?: string;
   description?: string;
@@ -78,18 +78,22 @@ export class AuditService {
     });
 
     return {
-      data: logs.map((log) => ({
-        ...log,
-        user: log.user
-          ? {
-              id: log.user.id,
-              firstName: log.user.firstName,
-              lastName: log.user.lastName,
-              email: log.user.email,
-              role: log.user.role,
-            }
-          : null,
-      })),
+      data: logs.map((log) => {
+        // Left-joined relation: null for system entries or deleted users.
+        const user = log.user as AuditLog['user'] | null;
+        return {
+          ...log,
+          user: user
+            ? {
+                id: user.id,
+                firstName: user.firstName,
+                lastName: user.lastName,
+                email: user.email,
+                role: user.role,
+              }
+            : null,
+        };
+      }),
       total,
       page,
       limit,
@@ -97,7 +101,7 @@ export class AuditService {
     };
   }
 
-  async findByUser(userId: string, page = 1, limit = 20) {
+  findByUser(userId: string, page = 1, limit = 20) {
     return this.findAll({ userId, page, limit });
   }
 

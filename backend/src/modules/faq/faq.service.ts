@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, ILike } from 'typeorm';
+import { FindOptionsWhere, Repository } from 'typeorm';
 import { FAQ } from '../../database/entities/faq.entity';
 import { User } from '../../database/entities/user.entity';
 import { CreateFaqDto, UpdateFaqDto } from './dto';
@@ -13,7 +13,7 @@ export class FaqService {
   ) {}
 
   async findAll(search?: string, category?: string): Promise<FAQ[]> {
-    const where: any = { isActive: true };
+    const where: FindOptionsWhere<FAQ> = { isActive: true };
     if (category) where.category = category;
   
     const faqs = await this.faqRepository.find({
@@ -32,8 +32,8 @@ export class FaqService {
     return faqs;
   }
 
-  async findAllAdmin(search?: string, category?: string): Promise<any[]> {
-    const where: any = {};
+  async findAllAdmin(search?: string, category?: string) {
+    const where: FindOptionsWhere<FAQ> = {};
     if (category) where.category = category;
   
     const faqs = await this.faqRepository.find({
@@ -52,16 +52,20 @@ export class FaqService {
         })
       : faqs;
   
-    return filtered.map(f => ({
-      ...f,
-      createdBy: f.createdBy
-        ? {
-            id: f.createdBy.id,
-            firstName: f.createdBy.firstName,
-            lastName: f.createdBy.lastName,
-          }
-        : null,
-    }));
+    return filtered.map(f => {
+      // Left-joined relation: null if the author account was deleted.
+      const createdBy = f.createdBy as FAQ['createdBy'] | null;
+      return {
+        ...f,
+        createdBy: createdBy
+          ? {
+              id: createdBy.id,
+              firstName: createdBy.firstName,
+              lastName: createdBy.lastName,
+            }
+          : null,
+      };
+    });
   }
 
   async findCategories(): Promise<string[]> {
@@ -84,9 +88,9 @@ export class FaqService {
       answer: dto.answer,
       category: dto.category ?? undefined,
       sortOrder: dto.sortOrder ?? 0,
-      createdById: user?.id ?? undefined,
+      createdById: user.id, // route is behind JwtAuthGuard, so user is set
     });
-    return this.faqRepository.save(faq);
+    return await this.faqRepository.save(faq);
   }
 
   async update(id: string, dto: UpdateFaqDto): Promise<FAQ> {

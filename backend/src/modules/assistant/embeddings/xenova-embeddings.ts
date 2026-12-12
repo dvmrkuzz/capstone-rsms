@@ -2,15 +2,23 @@ import { Embeddings, EmbeddingsParams } from '@langchain/core/embeddings';
 
 // @xenova/transformers is ESM-only; this backend compiles to CommonJS,
 // so the model pipeline must be loaded via a dynamic import at runtime.
-let extractorPromise: Promise<any> | null = null;
+// The part of the feature-extraction pipeline this file uses.
+type FeatureExtractor = (
+  text: string,
+  options: { pooling: 'mean'; normalize: boolean },
+) => Promise<{ data: Float32Array }>;
 
-function getExtractor(): Promise<any> {
-  if (!extractorPromise) {
-    extractorPromise = (async () => {
-      const { pipeline } = await import('@xenova/transformers');
-      return pipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2');
-    })();
-  }
+let extractorPromise: Promise<FeatureExtractor> | null = null;
+
+function getExtractor(): Promise<FeatureExtractor> {
+  extractorPromise ??= (async () => {
+    const { pipeline } = await import('@xenova/transformers');
+    const extractor = await pipeline(
+      'feature-extraction',
+      'Xenova/all-MiniLM-L6-v2',
+    );
+    return extractor as unknown as FeatureExtractor;
+  })();
   return extractorPromise;
 }
 
@@ -33,8 +41,11 @@ export class XenovaEmbeddings extends Embeddings {
     return this.embedOne(extractor, text);
   }
 
-  private async embedOne(extractor: any, text: string): Promise<number[]> {
+  private async embedOne(
+    extractor: FeatureExtractor,
+    text: string,
+  ): Promise<number[]> {
     const output = await extractor(text, { pooling: 'mean', normalize: true });
-    return Array.from(output.data as Float32Array);
+    return Array.from(output.data);
   }
 }

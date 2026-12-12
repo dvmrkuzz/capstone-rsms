@@ -6,7 +6,7 @@ import {
   import { AuditService } from '../../modules/audit/audit.service';
   import { AuditAction } from '../../database/entities/audit-log.entity';
   
-  const METHOD_ACTION_MAP: Record<string, AuditAction> = {
+  const METHOD_ACTION_MAP: Partial<Record<string, AuditAction>> = {
     POST: AuditAction.CREATE,
     PUT: AuditAction.UPDATE,
     PATCH: AuditAction.UPDATE,
@@ -23,7 +23,7 @@ import {
   export class AuditInterceptor implements NestInterceptor {
     constructor(private readonly auditService: AuditService) {}
   
-    intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
+    intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
       const request = context.switchToHttp().getRequest();
       const { method, url, user, ip, headers } = request;
   
@@ -33,11 +33,14 @@ import {
       const urlParts = url.split('/').filter(Boolean);
       const entityName = urlParts[2] ?? 'unknown';
   
-      const sanitizedBody = { ...request.body };
-      SENSITIVE_FIELDS.forEach((field) => delete sanitizedBody[field]);
+      const sanitizedBody = Object.fromEntries(
+        Object.entries((request.body ?? {}) as Record<string, unknown>).filter(
+          ([field]) => !SENSITIVE_FIELDS.includes(field),
+        ),
+      );
   
       return next.handle().pipe(
-        tap((responseData) => {
+        tap((responseData: { id?: string } | null | undefined) => {
           const entityId = responseData?.id ?? urlParts[3] ?? undefined;
   
           this.auditService.log({

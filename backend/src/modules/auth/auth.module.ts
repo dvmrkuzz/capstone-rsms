@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { JwtModule } from '@nestjs/jwt';
+import { JwtModule, JwtModuleOptions } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AuthService } from './auth.service';
@@ -22,7 +22,10 @@ import { User } from '../../database/entities/user.entity';
         return {
           secret,
           signOptions: {
-            expiresIn: expiresIn as any,
+            // e.g. '8h'; validated by jsonwebtoken at sign time.
+            expiresIn: expiresIn as NonNullable<
+              JwtModuleOptions['signOptions']
+            >['expiresIn'],
           },
         };
       },

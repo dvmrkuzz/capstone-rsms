@@ -27,7 +27,7 @@ export class InquiryService {
     };
   }
 
-  async findBySession(sessionId: string): Promise<Inquiry[]> {
+  findBySession(sessionId: string): Promise<Inquiry[]> {
     return this.inquiryRepository.find({
       where: { sessionId },
       order: { askedAt: 'ASC' },
@@ -41,10 +41,10 @@ export class InquiryService {
       question: dto.question,
       interface: dto.interface,
     });
-    return this.inquiryRepository.save(inquiry);
+    return await this.inquiryRepository.save(inquiry);
   }
 
-  async findMine(userId: string): Promise<Inquiry[]> {
+  findMine(userId: string): Promise<Inquiry[]> {
     return this.inquiryRepository.find({
       where: { userId },
       order: { askedAt: 'ASC' },

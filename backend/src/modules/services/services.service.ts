@@ -3,7 +3,7 @@ import {
     BadRequestException, ForbiddenException,
   } from '@nestjs/common';
   import { InjectRepository } from '@nestjs/typeorm';
-  import { Repository } from 'typeorm';
+  import { FindOptionsWhere, Repository } from 'typeorm';
   import {
     ServiceRequest,
     RequestStatus,
@@ -33,8 +33,10 @@ import {
       return `RSMS-${year}${month}${day}-${random}`;
     }
   
-    private sanitizeRequest(request: ServiceRequest): any {
-      const { user, ...rest } = request;
+    private sanitizeRequest(request: ServiceRequest) {
+      const { user: relatedUser, ...rest } = request;
+      // Nullable relation: kiosk (walk-in) requests have no user account.
+      const user = relatedUser as ServiceRequest['user'] | null;
       return {
         ...rest,
         user: user
@@ -57,7 +59,7 @@ import {
       userId?: string,
     ) {
       const skip = (page - 1) * limit;
-      const where: any = {};
+      const where: FindOptionsWhere<ServiceRequest> = {};
       if (status) where.status = status;
       if (userId) where.userId = userId;
   
@@ -78,7 +80,7 @@ import {
       };
     }
   
-    async findOne(id: string): Promise<any> {
+    async findOne(id: string) {
       const request = await this.requestRepository.findOne({
         where: { id },
         relations: { user: true, documentType: true },
@@ -87,7 +89,7 @@ import {
       return this.sanitizeRequest(request);
     }
   
-    async findByTracking(trackingNumber: string): Promise<any> {
+    async findByTracking(trackingNumber: string) {
       const request = await this.requestRepository.findOne({
         where: { trackingNumber },
         relations: { documentType: true },
@@ -103,12 +105,14 @@ import {
      * out so that guessing a tracking number reveals no personal data.
      */
     private toPublicTrackingView(request: ServiceRequest) {
+      // The relation can be missing at runtime (e.g. a deleted document type).
+      const documentType = request.documentType as
+        | ServiceRequest['documentType']
+        | null;
       return {
         trackingNumber: request.trackingNumber,
         status: request.status,
-        documentType: request.documentType
-          ? { name: request.documentType.name }
-          : null,
+        documentType: documentType ? { name: documentType.name } : null,
         copies: request.copies,
         pages: request.pages,
         isExpress: request.isExpress,
@@ -159,7 +163,7 @@ import {
     async create(
       dto: CreateServiceRequestDto,
       user: User,
-    ): Promise<any> {
+    ): Promise<ServiceRequest> {
       const documentType = await this.documentTypeRepository.findOne({
         where: { id: dto.documentTypeId, isActive: true },
       });
@@ -202,7 +206,7 @@ import {
       id: string,
       dto: UpdateStatusDto,
       staff: User,
-    ): Promise<any> {
+    ) {
       const request = await this.requestRepository.findOne({
         where: { id },
         relations: { user: true, documentType: true },
@@ -213,7 +217,7 @@ import {
   
       const oldStatus = request.status;
   
-      const updateData: Partial<ServiceRequest> = {
+      const updateData = {
         status: dto.status,
         ...(dto.remarks && { remarks: dto.remarks }),
         ...(dto.rejectionReason && { rejectionReason: dto.rejectionReason }),
@@ -243,7 +247,7 @@ import {
       return this.findOne(id);
     }
   
-    async cancel(id: string, user: User): Promise<any> {
+    async cancel(id: string, user: User) {
       const request = await this.requestRepository.findOne({
         where: { id },
       });

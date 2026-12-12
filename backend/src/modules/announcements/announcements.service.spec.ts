@@ -12,12 +12,12 @@ describe('AnnouncementsService', () => {
       find: jest.fn(),
       findOne: jest.fn(),
       create: jest.fn((v) => v),
-      save: jest.fn(async (v) => ({ id: 'a-1', isActive: true, ...v })),
-      update: jest.fn(async () => ({ affected: 1 })),
-      delete: jest.fn(async () => ({ affected: 1 })),
+      save: jest.fn((v) => Promise.resolve({ id: 'a-1', isActive: true, ...v })),
+      update: jest.fn(() => Promise.resolve({ affected: 1 })),
+      delete: jest.fn(() => Promise.resolve({ affected: 1 })),
     };
-    ingestion = { refresh: jest.fn(async () => undefined) };
-    service = new AnnouncementsService(repo as any, ingestion as any);
+    ingestion = { refresh: jest.fn(() => Promise.resolve(undefined)) };
+    service = new AnnouncementsService(repo as never, ingestion as never);
   });
 
   it('creates an announcement and refreshes the assistant knowledge base', async () => {
@@ -28,7 +28,7 @@ describe('AnnouncementsService', () => {
         target: AnnouncementTarget.ALL,
         imageBase64List: ['data:image/png;base64,AAAA'],
       },
-      { id: 'staff-1' } as any,
+      { id: 'staff-1' } as never,
     );
     expect(saved.createdById).toBe('staff-1');
     expect(saved.imageBase64List).toBe(
@@ -46,7 +46,7 @@ describe('AnnouncementsService', () => {
       { id: 'current', expiresAt: future },
     ]);
     const result = await service.findActive();
-    expect(result.map((a: any) => a.id)).toEqual(['no-expiry', 'current']);
+    expect(result.map((a) => a.id)).toEqual(['no-expiry', 'current']);
     expect(repo.find.mock.calls[0][0].where).toEqual({ isActive: true });
   });
 

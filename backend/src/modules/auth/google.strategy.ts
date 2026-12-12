@@ -4,6 +4,11 @@ import { ConfigService } from '@nestjs/config';
 import { Strategy, Profile, VerifyCallback } from 'passport-google-oauth20';
 import { AuthService } from './auth.service';
 
+// First value that is a non-empty string (empty strings are skipped).
+function firstNonEmpty(...values: (string | undefined)[]): string | undefined {
+  return values.find((value) => value !== undefined && value !== '');
+}
+
 @Injectable()
 export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
   constructor(
@@ -11,9 +16,10 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
     private readonly authService: AuthService,
   ) {
     super({
-      clientID: configService.get<string>('google.clientId')!,
-      clientSecret: configService.get<string>('google.clientSecret')!,
-      callbackURL: configService.get<string>('google.callbackUrl')!,
+      // Passport itself refuses to start if any of these is missing/empty.
+      clientID: configService.get<string>('google.clientId') ?? '',
+      clientSecret: configService.get<string>('google.clientSecret') ?? '',
+      callbackURL: configService.get<string>('google.callbackUrl') ?? '',
       scope: ['email', 'profile'],
     });
   }
@@ -33,8 +39,8 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
     const user = await this.authService.validateOrCreateGoogleUser({
       googleId: profile.id,
       email,
-      firstName: profile.name?.givenName || profile.displayName || 'Google',
-      lastName: profile.name?.familyName || 'User',
+      firstName: firstNonEmpty(profile.name?.givenName, profile.displayName) ?? 'Google',
+      lastName: firstNonEmpty(profile.name?.familyName) ?? 'User',
     });
     done(null, user);
   }

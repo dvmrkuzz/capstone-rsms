@@ -1,14 +1,14 @@
-import { ForbiddenException } from '@nestjs/common';
+import { ExecutionContext, ForbiddenException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { RolesGuard } from './roles.guard';
 import { UserRole } from '../../database/entities/user.entity';
 
-function contextFor(user: any) {
+function contextFor(user: { role: UserRole } | undefined): ExecutionContext {
   return {
     getHandler: () => undefined,
     getClass: () => undefined,
     switchToHttp: () => ({ getRequest: () => ({ user }) }),
-  } as any;
+  } as unknown as ExecutionContext;
 }
 
 describe('RolesGuard (role-based access)', () => {

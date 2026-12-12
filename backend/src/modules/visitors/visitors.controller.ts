@@ -9,7 +9,7 @@ import { KioskCheckinDto, AssessFeesDto } from './dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
-import { UserRole } from '../../database/entities/user.entity';
+import { User, UserRole } from '../../database/entities/user.entity';
 
 @Controller('visitors')
 export class VisitorsController {
@@ -73,7 +73,7 @@ export class VisitorsController {
   @Roles(UserRole.ADMIN, UserRole.STAFF)
   markServed(
     @Param('id', ParseUUIDPipe) id: string,
-    @Request() req: any,
+    @Request() req: { user: User },
   ) {
     return this.visitorsService.markServed(id, req.user.id);
   }
