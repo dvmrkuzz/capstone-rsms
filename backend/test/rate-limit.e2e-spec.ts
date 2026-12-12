@@ -17,6 +17,7 @@ import { AuthController } from '../src/modules/auth/auth.controller';
 import { AuthService } from '../src/modules/auth/auth.service';
 import { JwtStrategy } from '../src/modules/auth/jwt.strategy';
 import { User } from '../src/database/entities/user.entity';
+import { configureTrustProxy } from '../src/common/http/trust-proxy';
 
 describe('Login rate limit', () => {
   let app: INestApplication<App>;
@@ -46,6 +47,7 @@ describe('Login rate limit', () => {
     }).compile();
 
     app = moduleRef.createNestApplication();
+    configureTrustProxy(app);
     app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
     app.setGlobalPrefix('api/v1');
     await app.init();
@@ -55,15 +57,25 @@ describe('Login rate limit', () => {
     await app.close();
   });
 
-  it('refuses the 11th login attempt within a minute with 429', async () => {
-    const attempt = () =>
-      request(app.getHttpServer())
-        .post('/api/v1/auth/login')
-        .send({ email: 'nobody@example.test', password: 'Wrong-Pass1' });
+  // Render adds its own proxy addresses after the visitor's address in
+  // X-Forwarded-For, and they differ between requests. `client` is the
+  // visitor; `hop` simulates a different Render proxy on every request.
+  const attempt = (client: string, hop: number) =>
+    request(app.getHttpServer())
+      .post('/api/v1/auth/login')
+      .set('X-Forwarded-For', `${client}, 10.0.0.${hop}, 172.16.0.${hop}`)
+      .send({ email: 'nobody@example.test', password: 'Wrong-Pass1' });
 
-    for (let i = 0; i < 10; i++) {
-      await attempt().expect(401);
+  it('refuses the 6th login attempt within a minute with 429', async () => {
+    for (let i = 1; i <= 5; i++) {
+      await attempt('203.0.113.10', i).expect(401);
     }
-    await attempt().expect(429);
+    const blocked = await attempt('203.0.113.10', 6).expect(429);
+    expect(blocked.headers['retry-after']).toBeDefined();
+  });
+
+  it('counts each visitor separately', async () => {
+    // A different visitor is not affected by the one blocked above.
+    await attempt('198.51.100.20', 1).expect(401);
   });
 });

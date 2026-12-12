@@ -66,7 +66,7 @@ Both the Dashboard's AI analytics report and the AskSorSU chat assistant use **A
 | Layer | Technology |
 |-------|-----------|
 | Frontend | React 19, Vite, TypeScript, Tailwind CSS v4, Zustand, TanStack Query, React Hook Form + Zod, Recharts, PWA (vite-plugin-pwa) |
-| Backend | NestJS 11, TypeScript, TypeORM, class-validator, Helmet, rate limiting (@nestjs/throttler) |
+| Backend | NestJS 11, TypeScript, TypeORM, class-validator, Helmet, rate limiting (@nestjs/throttler; Dashboard login: 5 attempts per minute per client, then blocked for 1 minute) |
 | Authentication | JWT + bcrypt (staff), Google OAuth 2.0 (students on the Portal) |
 | AI | Anthropic Claude API, LangChain, @xenova/transformers embeddings |
 | Database | PostgreSQL (Neon in production) |

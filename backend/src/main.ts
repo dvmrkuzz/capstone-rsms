@@ -5,6 +5,7 @@ import { ConfigService } from '@nestjs/config';
 import helmet from 'helmet';
 import { json, urlencoded } from 'express';
 import type { NestExpressApplication } from '@nestjs/platform-express';
+import { configureTrustProxy } from './common/http/trust-proxy';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
@@ -14,12 +15,9 @@ async function bootstrap() {
   const port = config.get<number>('port') ?? 3000;
   const nodeEnv = config.get<string>('nodeEnv');
 
-  // Render puts one proxy in front of the app. Trusting exactly one hop makes
-  // req.ip the real client address (taken from the header that proxy adds),
-  // so rate limits apply per visitor instead of to everyone at once, and the
-  // audit log records the visitor's IP. A client cannot spoof it by sending
-  // its own X-Forwarded-For, because only the last hop is trusted.
-  app.set('trust proxy', 1);
+  // Rate limits and the audit log key on the real visitor's IP behind
+  // Render's proxies (see configureTrustProxy for why).
+  configureTrustProxy(app);
 
   // Raise body size limit so base64 announcement images fit (default is ~100KB)
   app.use(json({ limit: '5mb' }));
