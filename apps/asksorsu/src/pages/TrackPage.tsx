@@ -75,6 +75,76 @@ interface TrackResult {
   rejectionReason: string | null
 }
 
+const formatLongDate = (iso: string) =>
+  new Date(iso).toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' })
+
+interface DetailRow { label: string; value: string | number | undefined; mono?: boolean }
+
+// Optional rows appear only when the request has a value for them.
+function optionalRows(result: TrackResult): DetailRow[] {
+  const rows: DetailRow[] = []
+  if (result.completedAt) rows.push({ label: 'Date Completed', value: formatLongDate(result.completedAt) })
+  if (result.remarks) rows.push({ label: 'Remarks', value: result.remarks })
+  if (result.rejectionReason) rows.push({ label: 'Rejection Reason', value: result.rejectionReason })
+  return rows
+}
+
+function detailRows(result: TrackResult): DetailRow[] {
+  return [
+    { label: 'Tracking Number', value: result.trackingNumber, mono: true },
+    { label: 'Document Type', value: result.documentType?.name },
+    { label: 'Copies Requested', value: result.copies },
+    { label: 'Purpose', value: result.purpose ?? '—' },
+    { label: 'Date Submitted', value: formatLongDate(result.requestedAt) },
+    ...optionalRows(result),
+  ]
+}
+
+function TrackResultCard({ result }: { result: TrackResult }) {
+  const statusConfig = STATUS_CONFIG[result.status] as (typeof STATUS_CONFIG)[string] | undefined
+  if (!statusConfig) return null
+
+  return (
+    <div className="space-y-4">
+
+      {/* Status Banner */}
+      <div className={`rounded-2xl border p-5 flex items-start gap-4 ${statusConfig.bg}`}>
+        <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center shrink-0 shadow-sm">
+          <statusConfig.icon className={`w-5 h-5 ${statusConfig.color}`} />
+        </div>
+        <div>
+          <p className={`font-bold text-lg ${statusConfig.color}`}>{statusConfig.label}</p>
+          <p className="text-sm text-gray-600 mt-0.5">{statusConfig.description}</p>
+        </div>
+      </div>
+
+      {/* Request Details */}
+      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+        <div className="h-0.5 w-10 rounded mb-4" style={{ background: '#7B1113' }} />
+        <h3 className="font-bold text-gray-800 mb-4">Request Details</h3>
+        <div className="space-y-3">
+          {detailRows(result).map(({ label, value, mono }) => (
+            <div key={label} className="flex justify-between py-2.5 border-b border-gray-50 last:border-0">
+              <span className="text-sm text-gray-500">{label}</span>
+              <span className={`text-sm font-semibold text-gray-800 text-right max-w-48 ${mono ? 'font-mono' : ''}`}>
+                {value}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Ready for pickup notice */}
+      {result.status === 'ready_for_pickup' && (
+        <div className="bg-teal-50 border border-teal-200 rounded-xl p-4 text-sm text-teal-800">
+          <p className="font-semibold mb-1">📋 Ready for Pickup</p>
+          <p>Please proceed to the Registrar's Office and present a valid ID to claim your document.</p>
+        </div>
+      )}
+    </div>
+  )
+}
+
 export default function TrackPage() {
   const [trackingNumber, setTrackingNumber] = useState('')
   const [result, setResult] = useState<TrackResult | null>(null)
@@ -95,8 +165,6 @@ export default function TrackPage() {
       setLoading(false)
     }
   }
-
-  const statusConfig = result ? STATUS_CONFIG[result.status] : null
 
   return (
     <div className="space-y-6">
@@ -154,64 +222,7 @@ export default function TrackPage() {
       )}
 
       {/* Result */}
-      {result && statusConfig && (
-        <div className="space-y-4">
-
-          {/* Status Banner */}
-          <div className={`rounded-2xl border p-5 flex items-start gap-4 ${statusConfig.bg}`}>
-            <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center shrink-0 shadow-sm">
-              <statusConfig.icon className={`w-5 h-5 ${statusConfig.color}`} />
-            </div>
-            <div>
-              <p className={`font-bold text-lg ${statusConfig.color}`}>{statusConfig.label}</p>
-              <p className="text-sm text-gray-600 mt-0.5">{statusConfig.description}</p>
-            </div>
-          </div>
-
-          {/* Request Details */}
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-            <div className="h-0.5 w-10 rounded mb-4" style={{ background: '#7B1113' }} />
-            <h3 className="font-bold text-gray-800 mb-4">Request Details</h3>
-            <div className="space-y-3">
-              {[
-                { label: 'Tracking Number', value: result.trackingNumber, mono: true },
-                { label: 'Document Type', value: result.documentType?.name },
-                { label: 'Copies Requested', value: result.copies },
-                { label: 'Purpose', value: result.purpose ?? '—' },
-                {
-                  label: 'Date Submitted',
-                  value: new Date(result.requestedAt).toLocaleDateString('en-PH', {
-                    year: 'numeric', month: 'long', day: 'numeric'
-                  })
-                },
-                ...(result.completedAt ? [{
-                  label: 'Date Completed',
-                  value: new Date(result.completedAt).toLocaleDateString('en-PH', {
-                    year: 'numeric', month: 'long', day: 'numeric'
-                  })
-                }] : []),
-                ...(result.remarks ? [{ label: 'Remarks', value: result.remarks }] : []),
-                ...(result.rejectionReason ? [{ label: 'Rejection Reason', value: result.rejectionReason }] : []),
-              ].map(({ label, value, mono }) => (
-                <div key={label} className="flex justify-between py-2.5 border-b border-gray-50 last:border-0">
-                  <span className="text-sm text-gray-500">{label}</span>
-                  <span className={`text-sm font-semibold text-gray-800 text-right max-w-48 ${mono ? 'font-mono' : ''}`}>
-                    {value}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Ready for pickup notice */}
-          {result.status === 'ready_for_pickup' && (
-            <div className="bg-teal-50 border border-teal-200 rounded-xl p-4 text-sm text-teal-800">
-              <p className="font-semibold mb-1">📋 Ready for Pickup</p>
-              <p>Please proceed to the Registrar's Office and present a valid ID to claim your document.</p>
-            </div>
-          )}
-        </div>
-      )}
+      {result && <TrackResultCard result={result} />}
     </div>
   )
 }

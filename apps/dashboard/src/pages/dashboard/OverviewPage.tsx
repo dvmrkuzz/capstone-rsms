@@ -26,6 +26,96 @@ const STATUS_LABELS: Record<string, string> = {
   rejected:           'Rejected',
 }
 
+const countStatus = (list: ServiceRequest[] | undefined, status: string) =>
+  list?.filter(r => r.status === status).length ?? 0
+
+const plural = (n: number, one: string, many: string) => (n === 1 ? one : many)
+
+function AttentionPanel({ pending, waiting, onOpenRequests, onOpenCounter }: {
+  pending: number
+  waiting: number
+  onOpenRequests: () => void
+  onOpenCounter: () => void
+}) {
+  if (pending === 0 && waiting === 0) {
+    return (
+      <div className="flex items-center gap-3 p-4 rounded-xl bg-green-50 border border-green-100">
+        <PartyPopper className="w-6 h-6 text-green-600 shrink-0" />
+        <p className="text-sm font-semibold text-green-700">
+          You're all caught up! No pending requests or visitors waiting.
+        </p>
+      </div>
+    )
+  }
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      {pending > 0 && (
+        <button
+          onClick={onOpenRequests}
+          className="flex items-center justify-between gap-3 p-4 rounded-xl border border-amber-100 bg-amber-50 hover:bg-amber-100 transition text-left"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-lg bg-amber-100 flex items-center justify-center shrink-0">
+              <Clock className="w-5 h-5 text-amber-600" />
+            </div>
+            <div>
+              <p className="font-bold text-amber-800">{pending} new {plural(pending, 'request', 'requests')}</p>
+              <p className="text-xs text-amber-700/80">Waiting to be processed</p>
+            </div>
+          </div>
+          <ArrowRight className="w-4 h-4 text-amber-600 shrink-0" />
+        </button>
+      )}
+      {waiting > 0 && (
+        <button
+          onClick={onOpenCounter}
+          className="flex items-center justify-between gap-3 p-4 rounded-xl border border-red-100 hover:opacity-90 transition text-left"
+          style={{ background: '#F9F0F0' }}
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0" style={{ background: '#F0D9D9' }}>
+              <UserCheck className="w-5 h-5" style={{ color: '#7B1113' }} />
+            </div>
+            <div>
+              <p className="font-bold" style={{ color: '#7B1113' }}>{waiting} {plural(waiting, 'visitor', 'visitors')} waiting</p>
+              <p className="text-xs" style={{ color: '#7B1113', opacity: 0.7 }}>At the counter right now</p>
+            </div>
+          </div>
+          <ArrowRight className="w-4 h-4 shrink-0" style={{ color: '#7B1113' }} />
+        </button>
+      )}
+    </div>
+  )
+}
+
+function RecentRequests({ requests }: { requests: ServiceRequest[] | undefined }) {
+  return (
+    <div className="divide-y divide-gray-50">
+      {requests?.slice(0, 8).map((req) => (
+        <div key={req.id} className="px-6 py-3.5 flex items-center justify-between hover:bg-gray-50 transition">
+          <div>
+            <p className="text-sm font-semibold text-gray-800 font-mono">
+              {req.trackingNumber}
+            </p>
+            <p className="text-xs text-gray-400 mt-0.5">
+              {req.documentType?.name ?? 'Unknown document'}
+              {req.user && ` — ${req.user.firstName} ${req.user.lastName}`}
+            </p>
+          </div>
+          <span className={`text-xs px-3 py-1 rounded-full font-semibold ${STATUS_COLORS[req.status]}`}>
+            {STATUS_LABELS[req.status] ?? req.status}
+          </span>
+        </div>
+      ))}
+      {(!requests || requests.length === 0) && (
+        <div className="px-6 py-10 text-center text-gray-400 text-sm">
+          No service requests yet
+        </div>
+      )}
+    </div>
+  )
+}
+
 export default function OverviewPage() {
   const { user } = useAuthStore()
   const navigate = useNavigate()
@@ -55,16 +145,15 @@ export default function OverviewPage() {
     enabled: isAdmin,
   })
 
-  const pending    = requests?.data?.filter((r: { status: string }) => r.status === 'pending').length ?? 0
-  const processing = requests?.data?.filter((r: { status: string }) => r.status === 'processing').length ?? 0
-  const released   = requests?.data?.filter((r: { status: string }) => r.status === 'released').length ?? 0
+  const requestList: ServiceRequest[] | undefined = requests?.data
+  const pending    = countStatus(requestList, 'pending')
+  const processing = countStatus(requestList, 'processing')
+  const released   = countStatus(requestList, 'released')
   const waiting     = todayQueue?.waiting ?? 0
 
   const today = new Date().toLocaleDateString('en-PH', {
     weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
   })
-
-  const needsAttention = pending > 0 || waiting > 0
 
   return (
     <div className="space-y-6">
@@ -91,52 +180,12 @@ export default function OverviewPage() {
       {/* Needs Your Attention */}
       <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-5">
         <h2 className="font-bold text-gray-800 mb-3">Needs Your Attention</h2>
-        {needsAttention ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {pending > 0 && (
-              <button
-                onClick={() => { navigate('/dashboard/requests') }}
-                className="flex items-center justify-between gap-3 p-4 rounded-xl border border-amber-100 bg-amber-50 hover:bg-amber-100 transition text-left"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-amber-100 flex items-center justify-center shrink-0">
-                    <Clock className="w-5 h-5 text-amber-600" />
-                  </div>
-                  <div>
-                    <p className="font-bold text-amber-800">{pending} new {pending === 1 ? 'request' : 'requests'}</p>
-                    <p className="text-xs text-amber-700/80">Waiting to be processed</p>
-                  </div>
-                </div>
-                <ArrowRight className="w-4 h-4 text-amber-600 shrink-0" />
-              </button>
-            )}
-            {waiting > 0 && (
-              <button
-                onClick={() => { navigate('/dashboard/counter') }}
-                className="flex items-center justify-between gap-3 p-4 rounded-xl border border-red-100 hover:opacity-90 transition text-left"
-                style={{ background: '#F9F0F0' }}
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0" style={{ background: '#F0D9D9' }}>
-                    <UserCheck className="w-5 h-5" style={{ color: '#7B1113' }} />
-                  </div>
-                  <div>
-                    <p className="font-bold" style={{ color: '#7B1113' }}>{waiting} {waiting === 1 ? 'visitor' : 'visitors'} waiting</p>
-                    <p className="text-xs" style={{ color: '#7B1113', opacity: 0.7 }}>At the counter right now</p>
-                  </div>
-                </div>
-                <ArrowRight className="w-4 h-4 shrink-0" style={{ color: '#7B1113' }} />
-              </button>
-            )}
-          </div>
-        ) : (
-          <div className="flex items-center gap-3 p-4 rounded-xl bg-green-50 border border-green-100">
-            <PartyPopper className="w-6 h-6 text-green-600 shrink-0" />
-            <p className="text-sm font-semibold text-green-700">
-              You're all caught up! No pending requests or visitors waiting.
-            </p>
-          </div>
-        )}
+        <AttentionPanel
+          pending={pending}
+          waiting={waiting}
+          onOpenRequests={() => { navigate('/dashboard/requests') }}
+          onOpenCounter={() => { navigate('/dashboard/counter') }}
+        />
       </div>
 
       {/* Stats Grid */}
@@ -199,29 +248,7 @@ export default function OverviewPage() {
             View All
           </button>
         </div>
-        <div className="divide-y divide-gray-50">
-          {requests?.data?.slice(0, 8).map((req: ServiceRequest) => (
-            <div key={req.id} className="px-6 py-3.5 flex items-center justify-between hover:bg-gray-50 transition">
-              <div>
-                <p className="text-sm font-semibold text-gray-800 font-mono">
-                  {req.trackingNumber}
-                </p>
-                <p className="text-xs text-gray-400 mt-0.5">
-                  {req.documentType?.name ?? 'Unknown document'}
-                  {req.user && ` — ${req.user.firstName} ${req.user.lastName}`}
-                </p>
-              </div>
-              <span className={`text-xs px-3 py-1 rounded-full font-semibold ${STATUS_COLORS[req.status]}`}>
-                {STATUS_LABELS[req.status] ?? req.status}
-              </span>
-            </div>
-          ))}
-          {(!requests?.data || requests.data.length === 0) && (
-            <div className="px-6 py-10 text-center text-gray-400 text-sm">
-              No service requests yet
-            </div>
-          )}
-        </div>
+        <RecentRequests requests={requestList} />
       </div>
     </div>
   )

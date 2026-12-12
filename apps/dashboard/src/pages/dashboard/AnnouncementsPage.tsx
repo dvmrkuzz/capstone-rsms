@@ -16,6 +16,101 @@ const TARGET_COLORS: Record<string, string> = {
 
 const emptyForm = { title: '', content: '', target: 'all', expiresAt: '', imageBase64List: [] as string[] }
 
+type AnnouncementForm = typeof emptyForm
+
+// Stored images: a JSON list, or the older single-image column.
+function storedImages(a: Announcement): string[] {
+  if (a.imageBase64List) {
+    try { return JSON.parse(a.imageBase64List) as string[] } catch { return [] }
+  }
+  return a.imageBase64 ? [a.imageBase64] : []
+}
+
+function formFromAnnouncement(a: Announcement): AnnouncementForm {
+  return {
+    title: a.title,
+    content: a.content,
+    target: a.target,
+    expiresAt: a.expiresAt ? a.expiresAt.slice(0, 10) : '',
+    imageBase64List: storedImages(a),
+  }
+}
+
+// Returns the first problem with the chosen files, or '' when they are fine.
+function imageProblem(existingCount: number, files: File[]): string {
+  if (existingCount + files.length > 4) return 'You can upload up to 4 images.'
+  for (const file of files) {
+    if (!file.type.startsWith('image/')) return 'Please choose image files only.'
+    if (file.size > 1024 * 1024) return 'Each image must be under 1MB.'
+  }
+  return ''
+}
+
+function savePayload(form: AnnouncementForm, editing: boolean): Record<string, unknown> {
+  const hasImages = form.imageBase64List.length > 0
+  return {
+    ...form,
+    expiresAt: form.expiresAt || undefined,
+    // When editing and all images were removed, send an empty list to clear them.
+    imageBase64List: hasImages || editing ? form.imageBase64List : undefined,
+  }
+}
+
+function saveLabel(pending: boolean, editing: boolean): string {
+  if (pending) return 'Saving...'
+  return editing ? 'Save Changes' : 'Post Announcement'
+}
+
+const formatShortDate = (iso: string) =>
+  new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+
+function AnnouncementCard({ announcement: a, onEdit, onDeactivate, onDelete }: {
+  announcement: Announcement
+  onEdit: () => void
+  onDeactivate: () => void
+  onDelete: () => void
+}) {
+  return (
+    <div className={`bg-white rounded-xl border shadow-sm p-5 transition ${!a.isActive ? 'opacity-60' : 'border-gray-100'}`}>
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex-1">
+          <div className="flex items-center gap-2 mb-1 flex-wrap">
+            <h3 className="font-bold text-gray-800">{a.title}</h3>
+            <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${TARGET_COLORS[a.target]}`}>
+              {a.target}
+            </span>
+            {!a.isActive && (
+              <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-500">Inactive</span>
+            )}
+          </div>
+          <p className="text-sm text-gray-600 mt-1 line-clamp-2">{a.content}</p>
+          <div className="flex gap-4 mt-2 text-xs text-gray-400">
+            <span>Posted {formatShortDate(a.createdAt)}</span>
+            {a.expiresAt && <span>Expires {formatShortDate(a.expiresAt)}</span>}
+          </div>
+        </div>
+        <div className="flex items-center gap-3 shrink-0">
+          <button onClick={onEdit}
+            className="flex items-center gap-1 text-gray-400 hover:text-blue-600 text-xs">
+            <Pencil className="w-4 h-4" /> Edit
+          </button>
+          {a.isActive && (
+            <button onClick={onDeactivate}
+              className="flex items-center gap-1 text-gray-400 hover:text-amber-600 text-xs">
+              <BellOff className="w-4 h-4" /> Deactivate
+            </button>
+          )}
+          <button
+            onClick={onDelete}
+            className="flex items-center gap-1 text-gray-400 hover:text-red-600 text-xs">
+            <Trash2 className="w-4 h-4" /> Delete
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function AnnouncementsPage() {
   const queryClient = useQueryClient()
   const [showModal, setShowModal] = useState(false)
@@ -58,19 +153,7 @@ export default function AnnouncementsPage() {
 
   const openEdit = (a: Announcement) => {
     setEditingId(a.id)
-    let images: string[] = []
-    if (a.imageBase64List) {
-      try { images = JSON.parse(a.imageBase64List) } catch { images = [] }
-    } else if (a.imageBase64) {
-      images = [a.imageBase64]
-    }
-    setForm({
-      title: a.title,
-      content: a.content,
-      target: a.target,
-      expiresAt: a.expiresAt ? a.expiresAt.slice(0, 10) : '',
-      imageBase64List: images,
-    })
+    setForm(formFromAnnouncement(a))
     setImageError('')
     setShowModal(true)
   }
@@ -85,15 +168,9 @@ export default function AnnouncementsPage() {
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? [])
     if (!files.length) return
-    setImageError('')
-    if (form.imageBase64List.length + files.length > 4) {
-      setImageError('You can upload up to 4 images.')
-      return
-    }
-    for (const file of files) {
-      if (!file.type.startsWith('image/')) { setImageError('Please choose image files only.'); return }
-      if (file.size > 1024 * 1024) { setImageError('Each image must be under 1MB.'); return }
-    }
+    const problem = imageProblem(form.imageBase64List.length, files)
+    setImageError(problem)
+    if (problem) return
     files.forEach(file => {
       const reader = new FileReader()
       reader.onload = () => { setForm(f => ({ ...f, imageBase64List: [...f.imageBase64List, reader.result as string] })) }
@@ -107,13 +184,7 @@ export default function AnnouncementsPage() {
   }
 
   const handleSave = () => {
-    save.mutate({
-      ...form,
-      expiresAt: form.expiresAt || undefined,
-      imageBase64List: form.imageBase64List.length ? form.imageBase64List : undefined,
-      // when editing and all images removed, send empty array to clear them
-      ...(editingId && form.imageBase64List.length === 0 ? { imageBase64List: [] } : {}),
-    })
+    save.mutate(savePayload(form, editingId !== null))
   }
 
   return (
@@ -150,44 +221,13 @@ export default function AnnouncementsPage() {
           <EmptyState icon={Megaphone} title="No announcements yet" hint="Post one so students and staff see it here." />
         ) : (
           data?.data?.map((a: Announcement) => (
-            <div key={a.id}
-              className={`bg-white rounded-xl border shadow-sm p-5 transition ${!a.isActive ? 'opacity-60' : 'border-gray-100'}`}>
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-1 flex-wrap">
-                    <h3 className="font-bold text-gray-800">{a.title}</h3>
-                    <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${TARGET_COLORS[a.target]}`}>
-                      {a.target}
-                    </span>
-                    {!a.isActive && (
-                      <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-500">Inactive</span>
-                    )}
-                  </div>
-                  <p className="text-sm text-gray-600 mt-1 line-clamp-2">{a.content}</p>
-                  <div className="flex gap-4 mt-2 text-xs text-gray-400">
-                    <span>Posted {new Date(a.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
-                    {a.expiresAt && <span>Expires {new Date(a.expiresAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>}
-                  </div>
-                </div>
-                <div className="flex items-center gap-3 shrink-0">
-                  <button onClick={() => { openEdit(a) }}
-                    className="flex items-center gap-1 text-gray-400 hover:text-blue-600 text-xs">
-                    <Pencil className="w-4 h-4" /> Edit
-                  </button>
-                  {a.isActive && (
-                    <button onClick={() => { deactivate.mutate(a.id) }}
-                      className="flex items-center gap-1 text-gray-400 hover:text-amber-600 text-xs">
-                      <BellOff className="w-4 h-4" /> Deactivate
-                    </button>
-                  )}
-                  <button
-                    onClick={() => { if (confirm(`Permanently delete "${a.title}"? This cannot be undone.`)) remove.mutate(a.id) }}
-                    className="flex items-center gap-1 text-gray-400 hover:text-red-600 text-xs">
-                    <Trash2 className="w-4 h-4" /> Delete
-                  </button>
-                </div>
-              </div>
-            </div>
+            <AnnouncementCard
+              key={a.id}
+              announcement={a}
+              onEdit={() => { openEdit(a) }}
+              onDeactivate={() => { deactivate.mutate(a.id) }}
+              onDelete={() => { if (confirm(`Permanently delete "${a.title}"? This cannot be undone.`)) remove.mutate(a.id) }}
+            />
           ))
         )}
       </div>
@@ -255,7 +295,7 @@ export default function AnnouncementsPage() {
                 disabled={!form.title || !form.content || save.isPending}
                 className="flex-1 px-4 py-2.5 text-white rounded-lg text-sm disabled:opacity-50"
                 style={{ background: '#7B1113' }}>
-                {save.isPending ? 'Saving...' : editingId ? 'Save Changes' : 'Post Announcement'}
+                {saveLabel(save.isPending, editingId !== null)}
               </button>
             </div>
           </div>

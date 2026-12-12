@@ -41,6 +41,204 @@ const NEXT_STATUSES: Partial<Record<RequestStatus, RequestStatus[]>> = {
 
 const CAN_REJECT: RequestStatus[] = ['pending', 'processing', 'forwarded_to_main']
 
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
+
+// One-line summary under the tracking number: copies, pages, express, fee, date.
+function requestSummary(req: ServiceRequest): string {
+  const parts = [plural(req.copies, 'copy', 'copies')]
+  if (req.pages) parts.push(plural(req.pages, 'page', 'pages'))
+  if (req.isExpress) parts.push('Express')
+  if (req.assessedFee != null) parts.push(`₱${Number(req.assessedFee).toFixed(2)}`)
+  parts.push(new Date(req.requestedAt).toLocaleDateString())
+  return parts.join(' · ')
+}
+
+function StatusActions({ req, busy, onSelect }: {
+  req: ServiceRequest
+  busy: boolean
+  onSelect: (value: string) => void
+}) {
+  const nextOptions = NEXT_STATUSES[req.status] ?? []
+  const canReject = CAN_REJECT.includes(req.status)
+  if (nextOptions.length === 0 && !canReject) {
+    return <span className="text-xs text-gray-400 italic">No action needed</span>
+  }
+  return (
+    <div className="relative inline-block">
+      <select
+        value=""
+        onChange={(e) => { onSelect(e.target.value) }}
+        disabled={busy}
+        className="appearance-none text-xs font-semibold pl-3 pr-8 py-2 rounded-lg border-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-red-800 disabled:opacity-50"
+        style={{ borderColor: '#7B1113', color: '#7B1113' }}
+      >
+        <option value="">Change status…</option>
+        {nextOptions.map((s) => (
+          <option key={s} value={s}>→ {STATUS_LABELS[s]}</option>
+        ))}
+        {canReject && <option value="rejected">✕ Reject request</option>}
+      </select>
+      <ChevronDown className="w-4 h-4 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: '#7B1113' }} />
+    </div>
+  )
+}
+
+function RequestRow({ req, busy, onSelect }: {
+  req: ServiceRequest
+  busy: boolean
+  onSelect: (value: string) => void
+}) {
+  return (
+    <tr className="hover:bg-red-50/30 transition-colors">
+      <td className="px-5 py-3">
+        <p className="font-mono text-xs text-gray-700">{req.trackingNumber}</p>
+        <p className="text-xs text-gray-400 mt-0.5">{requestSummary(req)}</p>
+      </td>
+      <td className="px-5 py-3 text-gray-700">{req.documentType?.name ?? '—'}</td>
+      <td className="px-5 py-3 text-gray-700">
+        {req.user ? `${req.user.firstName} ${req.user.lastName}` : (
+          <span className="text-xs text-gray-400 italic">Walk-in (Kiosk)</span>
+        )}
+      </td>
+      <td className="px-5 py-3">
+        <span className={`px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap ${STATUS_COLORS[req.status]}`}>
+          {STATUS_LABELS[req.status]}
+        </span>
+        {req.status === 'rejected' && req.rejectionReason && (
+          <p className="text-xs text-gray-400 mt-1 max-w-48 truncate" title={req.rejectionReason}>
+            {req.rejectionReason}
+          </p>
+        )}
+      </td>
+      <td className="px-5 py-3">
+        <StatusActions req={req} busy={busy} onSelect={onSelect} />
+      </td>
+    </tr>
+  )
+}
+
+function FilterChip({ active, onClick, children }: {
+  active: boolean
+  onClick: () => void
+  children: React.ReactNode
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className="px-3 py-1.5 rounded-full text-xs font-medium transition"
+      style={active
+        ? { background: '#7B1113', color: 'white' }
+        : { background: '#F3F4F6', color: '#4B5563' }
+      }
+    >
+      {children}
+    </button>
+  )
+}
+
+function Pager({ page, totalPages, total, onPage }: {
+  page: number
+  totalPages: number
+  total: number
+  onPage: (update: (p: number) => number) => void
+}) {
+  return (
+    <div className="px-5 py-3 border-t border-gray-100 flex items-center justify-between text-sm text-gray-500">
+      <span>Page {page} of {totalPages} — {total} total</span>
+      <div className="flex gap-2">
+        <button onClick={() => { onPage(p => Math.max(1, p - 1)) }} disabled={page === 1}
+          className="px-3 py-1 border rounded-lg disabled:opacity-40 hover:bg-gray-50">Previous</button>
+        <button onClick={() => { onPage(p => Math.min(totalPages, p + 1)) }} disabled={page === totalPages}
+          className="px-3 py-1 border rounded-lg disabled:opacity-40 hover:bg-gray-50">Next</button>
+      </div>
+    </div>
+  )
+}
+
+function ConfirmStatusModal({ target, busy, onCancel, onConfirm }: {
+  target: { req: ServiceRequest; to: RequestStatus }
+  busy: boolean
+  onCancel: () => void
+  onConfirm: () => void
+}) {
+  return (
+    <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
+        <div className="h-1 w-10 rounded mb-4" style={{ background: '#7B1113' }} />
+        <h3 className="font-bold text-gray-800 mb-1">Confirm Status Change</h3>
+        <p className="text-sm text-gray-500 mb-4 font-mono">{target.req.trackingNumber}</p>
+        <div className="flex items-center gap-2 mb-5 text-sm">
+          <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${STATUS_COLORS[target.req.status]}`}>
+            {STATUS_LABELS[target.req.status]}
+          </span>
+          <ArrowRight className="w-4 h-4 text-gray-400" />
+          <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${STATUS_COLORS[target.to]}`}>
+            {STATUS_LABELS[target.to]}
+          </span>
+        </div>
+        <div className="flex gap-3">
+          <button onClick={onCancel}
+            className="flex-1 px-4 py-2.5 border border-gray-200 rounded-lg text-sm hover:bg-gray-50">
+            Cancel
+          </button>
+          <button
+            onClick={onConfirm}
+            disabled={busy}
+            className="flex-1 px-4 py-2.5 text-white rounded-lg text-sm disabled:opacity-50"
+            style={{ background: '#7B1113' }}
+          >
+            {busy ? 'Updating...' : 'Confirm'}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function RejectModal({ trackingNumber, reason, busy, onReasonChange, onCancel, onReject }: {
+  trackingNumber: string
+  reason: string
+  busy: boolean
+  onReasonChange: (reason: string) => void
+  onCancel: () => void
+  onReject: () => void
+}) {
+  return (
+    <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
+        <div className="h-1 w-10 rounded mb-4" style={{ background: '#7B1113' }} />
+        <h3 className="font-bold text-gray-800 mb-1">Reject Request</h3>
+        <p className="text-sm text-gray-500 mb-4 font-mono">{trackingNumber}</p>
+        <label htmlFor="servicerequests-reject-reason" className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>
+          Why is this request being rejected? *
+        </label>
+        <textarea id="servicerequests-reject-reason"
+          value={reason}
+          onChange={e => { onReasonChange(e.target.value) }}
+          rows={3}
+          className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-800 resize-none"
+          placeholder="e.g. Incomplete requirements, unpaid fees..."
+        />
+        <p className="text-xs text-gray-400 mt-1.5">The student will see this reason when tracking their request.</p>
+        <div className="flex gap-3 mt-5">
+          <button onClick={onCancel}
+            className="flex-1 px-4 py-2.5 border border-gray-200 rounded-lg text-sm hover:bg-gray-50">
+            Cancel
+          </button>
+          <button
+            onClick={onReject}
+            disabled={!reason.trim() || busy}
+            className="flex-1 px-4 py-2.5 text-white rounded-lg text-sm disabled:opacity-50"
+            style={{ background: '#7B1113' }}
+          >
+            {busy ? 'Rejecting...' : 'Reject Request'}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function ServiceRequestsPage() {
   const queryClient = useQueryClient()
   const [statusFilter, setStatusFilter] = useState<RequestStatus | ''>('')
@@ -116,28 +314,13 @@ export default function ServiceRequestsPage() {
           />
         </div>
         <div className="flex gap-2 flex-wrap">
-          <button
-            onClick={() => { setStatusFilter(''); setPage(1) }}
-            className="px-3 py-1.5 rounded-full text-xs font-medium transition"
-            style={statusFilter === ''
-              ? { background: '#7B1113', color: 'white' }
-              : { background: '#F3F4F6', color: '#4B5563' }
-            }
-          >
+          <FilterChip active={statusFilter === ''} onClick={() => { setStatusFilter(''); setPage(1) }}>
             All Statuses
-          </button>
+          </FilterChip>
           {STATUS_OPTIONS.map(s => (
-            <button
-              key={s}
-              onClick={() => { setStatusFilter(s); setPage(1) }}
-              className="px-3 py-1.5 rounded-full text-xs font-medium transition"
-              style={statusFilter === s
-                ? { background: '#7B1113', color: 'white' }
-                : { background: '#F3F4F6', color: '#4B5563' }
-              }
-            >
+            <FilterChip key={s} active={statusFilter === s} onClick={() => { setStatusFilter(s); setPage(1) }}>
               {STATUS_LABELS[s]}
-            </button>
+            </FilterChip>
           ))}
         </div>
       </div>
@@ -174,149 +357,44 @@ export default function ServiceRequestsPage() {
                   ?.filter((r: ServiceRequest) =>
                     !search || r.trackingNumber.toLowerCase().includes(search.toLowerCase())
                   )
-                  .map((req: ServiceRequest) => {
-                    const nextOptions = NEXT_STATUSES[req.status] ?? []
-                    const canReject = CAN_REJECT.includes(req.status)
-                    const hasActions = nextOptions.length > 0 || canReject
-                    return (
-                      <tr key={req.id} className="hover:bg-red-50/30 transition-colors">
-                        <td className="px-5 py-3">
-                          <p className="font-mono text-xs text-gray-700">{req.trackingNumber}</p>
-                          <p className="text-xs text-gray-400 mt-0.5">
-                            {req.copies} {req.copies === 1 ? 'copy' : 'copies'}
-                            {req.pages ? ` · ${req.pages} ${req.pages === 1 ? 'page' : 'pages'}` : ''}
-                            {req.isExpress ? ' · Express' : ''}
-                            {req.assessedFee != null ? ` · ₱${Number(req.assessedFee).toFixed(2)}` : ''}
-                            {' · '}{new Date(req.requestedAt).toLocaleDateString()}
-                          </p>
-                        </td>
-                        <td className="px-5 py-3 text-gray-700">{req.documentType?.name ?? '—'}</td>
-                        <td className="px-5 py-3 text-gray-700">
-                          {req.user ? `${req.user.firstName} ${req.user.lastName}` : (
-                            <span className="text-xs text-gray-400 italic">Walk-in (Kiosk)</span>
-                          )}
-                        </td>
-                        <td className="px-5 py-3">
-                          <span className={`px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap ${STATUS_COLORS[req.status]}`}>
-                            {STATUS_LABELS[req.status]}
-                          </span>
-                          {req.status === 'rejected' && req.rejectionReason && (
-                            <p className="text-xs text-gray-400 mt-1 max-w-48 truncate" title={req.rejectionReason}>
-                              {req.rejectionReason}
-                            </p>
-                          )}
-                        </td>
-                        <td className="px-5 py-3">
-                          {hasActions ? (
-                            <div className="relative inline-block">
-                              <select
-                                value=""
-                                onChange={(e) => { handleSelect(req, e.target.value) }}
-                                disabled={updateStatus.isPending}
-                                className="appearance-none text-xs font-semibold pl-3 pr-8 py-2 rounded-lg border-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-red-800 disabled:opacity-50"
-                                style={{ borderColor: '#7B1113', color: '#7B1113' }}
-                              >
-                                <option value="">Change status…</option>
-                                {nextOptions.map((s) => (
-                                  <option key={s} value={s}>→ {STATUS_LABELS[s]}</option>
-                                ))}
-                                {canReject && <option value="rejected">✕ Reject request</option>}
-                              </select>
-                              <ChevronDown className="w-4 h-4 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: '#7B1113' }} />
-                            </div>
-                          ) : (
-                            <span className="text-xs text-gray-400 italic">No action needed</span>
-                          )}
-                        </td>
-                      </tr>
-                    )
-                  })
+                  .map((req: ServiceRequest) => (
+                    <RequestRow
+                      key={req.id}
+                      req={req}
+                      busy={updateStatus.isPending}
+                      onSelect={(value) => { handleSelect(req, value) }}
+                    />
+                  ))
               )}
             </tbody>
           </table>
         </div>
 
         {data && data.totalPages > 1 && (
-          <div className="px-5 py-3 border-t border-gray-100 flex items-center justify-between text-sm text-gray-500">
-            <span>Page {page} of {data.totalPages} — {data.total} total</span>
-            <div className="flex gap-2">
-              <button onClick={() => { setPage(p => Math.max(1, p - 1)) }} disabled={page === 1}
-                className="px-3 py-1 border rounded-lg disabled:opacity-40 hover:bg-gray-50">Previous</button>
-              <button onClick={() => { setPage(p => Math.min(data.totalPages, p + 1)) }} disabled={page === data.totalPages}
-                className="px-3 py-1 border rounded-lg disabled:opacity-40 hover:bg-gray-50">Next</button>
-            </div>
-          </div>
+          <Pager page={page} totalPages={data.totalPages} total={data.total} onPage={setPage} />
         )}
       </div>
 
       {/* Confirmation popup for normal status changes */}
       {confirmTarget && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
-            <div className="h-1 w-10 rounded mb-4" style={{ background: '#7B1113' }} />
-            <h3 className="font-bold text-gray-800 mb-1">Confirm Status Change</h3>
-            <p className="text-sm text-gray-500 mb-4 font-mono">{confirmTarget.req.trackingNumber}</p>
-            <div className="flex items-center gap-2 mb-5 text-sm">
-              <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${STATUS_COLORS[confirmTarget.req.status]}`}>
-                {STATUS_LABELS[confirmTarget.req.status]}
-              </span>
-              <ArrowRight className="w-4 h-4 text-gray-400" />
-              <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${STATUS_COLORS[confirmTarget.to]}`}>
-                {STATUS_LABELS[confirmTarget.to]}
-              </span>
-            </div>
-            <div className="flex gap-3">
-              <button onClick={() => { setConfirmTarget(null) }}
-                className="flex-1 px-4 py-2.5 border border-gray-200 rounded-lg text-sm hover:bg-gray-50">
-                Cancel
-              </button>
-              <button
-                onClick={() => { updateStatus.mutate({ id: confirmTarget.req.id, status: confirmTarget.to }) }}
-                disabled={updateStatus.isPending}
-                className="flex-1 px-4 py-2.5 text-white rounded-lg text-sm disabled:opacity-50"
-                style={{ background: '#7B1113' }}
-              >
-                {updateStatus.isPending ? 'Updating...' : 'Confirm'}
-              </button>
-            </div>
-          </div>
-        </div>
+        <ConfirmStatusModal
+          target={confirmTarget}
+          busy={updateStatus.isPending}
+          onCancel={() => { setConfirmTarget(null) }}
+          onConfirm={() => { updateStatus.mutate({ id: confirmTarget.req.id, status: confirmTarget.to }) }}
+        />
       )}
 
       {/* Reject reason modal */}
       {rejectTarget && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
-            <div className="h-1 w-10 rounded mb-4" style={{ background: '#7B1113' }} />
-            <h3 className="font-bold text-gray-800 mb-1">Reject Request</h3>
-            <p className="text-sm text-gray-500 mb-4 font-mono">{rejectTarget.trackingNumber}</p>
-            <label htmlFor="servicerequests-reject-reason" className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>
-              Why is this request being rejected? *
-            </label>
-            <textarea id="servicerequests-reject-reason"
-              value={rejectionReason}
-              onChange={e => { setRejectionReason(e.target.value) }}
-              rows={3}
-              className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-800 resize-none"
-              placeholder="e.g. Incomplete requirements, unpaid fees..."
-            />
-            <p className="text-xs text-gray-400 mt-1.5">The student will see this reason when tracking their request.</p>
-            <div className="flex gap-3 mt-5">
-              <button onClick={() => { setRejectTarget(null); setRejectionReason('') }}
-                className="flex-1 px-4 py-2.5 border border-gray-200 rounded-lg text-sm hover:bg-gray-50">
-                Cancel
-              </button>
-              <button
-                onClick={() => { updateStatus.mutate({ id: rejectTarget.id, status: 'rejected', rejectionReason }) }}
-                disabled={!rejectionReason.trim() || updateStatus.isPending}
-                className="flex-1 px-4 py-2.5 text-white rounded-lg text-sm disabled:opacity-50"
-                style={{ background: '#7B1113' }}
-              >
-                {updateStatus.isPending ? 'Rejecting...' : 'Reject Request'}
-              </button>
-            </div>
-          </div>
-        </div>
+        <RejectModal
+          trackingNumber={rejectTarget.trackingNumber}
+          reason={rejectionReason}
+          busy={updateStatus.isPending}
+          onReasonChange={setRejectionReason}
+          onCancel={() => { setRejectTarget(null); setRejectionReason('') }}
+          onReject={() => { updateStatus.mutate({ id: rejectTarget.id, status: 'rejected', rejectionReason }) }}
+        />
       )}
     </div>
   )

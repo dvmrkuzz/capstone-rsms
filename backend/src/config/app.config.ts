@@ -5,30 +5,40 @@ function envOrDefault(name: string, fallback: string): string {
   return value === undefined || value === '' ? fallback : value;
 }
 
+// Value of an environment variable, or the fallback only when it is unset
+// (an empty string is kept, matching the `??` operator).
+function env(name: string, fallback: string): string {
+  return process.env[name] ?? fallback;
+}
+
+function envInt(name: string, fallback: string): number {
+  return Number.parseInt(env(name, fallback), 10);
+}
+
 export default () => ({
-  port: Number.parseInt(process.env.PORT ?? '3000', 10),
-  nodeEnv: process.env.NODE_ENV ?? 'development',
+  port: envInt('PORT', '3000'),
+  nodeEnv: env('NODE_ENV', 'development'),
 
   database: {
-    host: process.env.DB_HOST ?? 'localhost',
-    port: Number.parseInt(process.env.DB_PORT ?? '5432', 10),
-    username: process.env.DB_USERNAME ?? '',
-    password: process.env.DB_PASSWORD ?? '',
-    name: process.env.DB_NAME ?? 'rsms_db',
+    host: env('DB_HOST', 'localhost'),
+    port: envInt('DB_PORT', '5432'),
+    username: env('DB_USERNAME', ''),
+    password: env('DB_PASSWORD', ''),
+    name: env('DB_NAME', 'rsms_db'),
   },
 
   jwt: {
-    secret: process.env.JWT_SECRET ?? '',
-    expiresIn: process.env.JWT_EXPIRES_IN ?? '8h',
+    secret: env('JWT_SECRET', ''),
+    expiresIn: env('JWT_EXPIRES_IN', '8h'),
   },
 
   bcrypt: {
-    rounds: Number.parseInt(process.env.BCRYPT_ROUNDS ?? '12', 10),
+    rounds: envInt('BCRYPT_ROUNDS', '12'),
   },
 
   anthropic: {
-    apiKey: process.env.ANTHROPIC_API_KEY ?? '',
-    model: process.env.ANTHROPIC_MODEL ?? 'claude-haiku-4-5',
+    apiKey: env('ANTHROPIC_API_KEY', ''),
+    model: env('ANTHROPIC_MODEL', 'claude-haiku-4-5'),
   },
 
   google: {
