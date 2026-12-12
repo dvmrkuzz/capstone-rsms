@@ -1,6 +1,6 @@
 # Registrar Service Management System (RSMS)
 
-**Digital Visitor Logbook Queue Management and Document Request Tracking for the Registrar's Office of Sorsogon State University – Bulan Campus**
+Digital Visitor Logbook Queue Management and Document Request Tracking for the Registrar's Office of Sorsogon State University – Bulan Campus.
 
 RSMS replaces the Registrar's Office's paper logbook and manual request follow-ups with one web platform. Walk-in visitors sign in and get a queue number at a kiosk, students request documents and track them with a code, and registrar staff manage the queue, requests, announcements and FAQs from a dashboard. Everything shares one API and one PostgreSQL database.
 
@@ -12,10 +12,10 @@ RSMS replaces the Registrar's Office's paper logbook and manual request follow-u
 
 | App | URL | Who uses it |
 |-----|-----|-------------|
-| Registrar Dashboard | https://rsms-dashboard.vercel.app | Registrar staff and administrators |
-| Kiosk | https://rsms-kiosk.vercel.app | Walk-in visitors at the Registrar's Office |
-| Public Portal (AskSorSU) | https://rsms-public-portal.vercel.app | Students and the public |
-| API | https://rsms-dfwv.onrender.com/api/v1 | All three apps |
+| Registrar Dashboard | <https://rsms-dashboard.vercel.app> | Registrar staff and administrators |
+| Kiosk | <https://rsms-kiosk.vercel.app> | Walk-in visitors at the Registrar's Office |
+| Public Portal (AskSorSU) | <https://rsms-public-portal.vercel.app> | Students and the public |
+| API | <https://rsms-dfwv.onrender.com/api/v1> | All three apps |
 
 The API runs on a free Render instance that sleeps when idle, so the first request after a quiet period can take about 50 seconds. `GET /api/v1/health` is a lightweight uptime check that does not touch the database.
 
@@ -33,6 +33,7 @@ The repository is an npm workspaces monorepo:
 | `apps/asksorsu/` | Public Portal (AskSorSU) | 5175 |
 
 ### Registrar Dashboard
+
 - Overview of today's visitors, queue and requests
 - Counter view for calling and serving the visitor queue
 - Visitor logbook (digital replacement for the paper logbook)
@@ -45,11 +46,13 @@ The repository is an npm workspaces monorepo:
 Roles: `admin` sees everything; `staff` sees the daily operations pages.
 
 ### Kiosk
+
 - Walk-in visitor sign-in with queue number
 - Document request with fee display and tracking code
 - Pick-up queue for claiming documents that are ready
 
 ### Public Portal (AskSorSU)
+
 - Registrar announcements and advisories
 - FAQs
 - Request tracking by tracking code
@@ -57,6 +60,7 @@ Roles: `admin` sees everything; `staff` sees the daily operations pages.
 - AskSorSU chat assistant that answers questions about Registrar services and request status
 
 ### AI features
+
 Both the Dashboard's AI analytics report and the AskSorSU chat assistant use **Anthropic Claude** through the `@anthropic-ai/sdk` package (default model `claude-haiku-4-5`, configurable with `ANTHROPIC_MODEL`). The assistant retrieves context from the Registrar's Citizen's Charter (`backend/knowledge-base/`), the FAQs and the announcements, using local embeddings (`@xenova/transformers`) and LangChain documents. Without `ANTHROPIC_API_KEY` the rest of the system still works: the chat assistant shows the matching knowledge-base excerpts instead of a written answer, and the AI report returns an error.
 
 ---
@@ -78,10 +82,12 @@ Both the Dashboard's AI analytics report and the AskSorSU chat assistant use **A
 ## Getting started (local development)
 
 ### Requirements
+
 - Node.js 22 and npm
 - PostgreSQL 14 or later (local, or a Neon database)
 
 ### 1. Install
+
 ```bash
 git clone https://github.com/dvmrkuzz/capstone-rsms.git
 cd capstone-rsms
@@ -89,6 +95,7 @@ npm install
 ```
 
 ### 2. Configure the API
+
 Create `backend/.env` (it is git-ignored; never commit it). Use your own values:
 
 ```env
@@ -125,6 +132,7 @@ ASKSORSU_URL=http://localhost:5175
 In development, CORS allows `localhost:5173`, `5174` and `5175` automatically.
 
 ### 3. Configure the frontends
+
 Each app reads one variable. Create `apps/dashboard/.env`, `apps/kiosk/.env` and `apps/asksorsu/.env` with:
 
 ```env
@@ -132,6 +140,7 @@ VITE_API_URL=http://localhost:3000/api/v1
 ```
 
 ### 4. Create the database tables
+
 Schema changes are TypeORM migrations in `backend/src/database/migrations/`. `synchronize` is off and migrations do **not** run when the API starts, so run them yourself. On a new database, enable the UUID extension first:
 
 ```sql
@@ -143,12 +152,15 @@ npm run migration:run -w backend
 ```
 
 ### 5. Create the first admin account
+
 ```bash
 DATABASE_URL=<your-connection-string> ADMIN_PASSWORD=<choose-a-password> node create-admin.mjs
 ```
+
 This creates (or resets) the `superadmin@sorsu.edu.ph` admin account. Always set `ADMIN_PASSWORD`. Document types and their fees are added in the database; they should follow the Registrar's official schedule of fees.
 
 ### 6. Run
+
 Each command in its own terminal, from the repository root:
 
 ```bash
@@ -171,6 +183,7 @@ The backend has automated tests that need no database: services and repositories
 | Coverage report | `npm run test:cov -w backend` | |
 
 ### Continuous integration
+
 `.github/workflows/tests.yml` runs on every push to `master` and on every pull request. It installs with `npm ci` on Node 22, runs the unit tests, runs the HTTP integration tests, builds the API, and builds the Dashboard, Kiosk and Portal. This works as a regression gate: a change in one module that breaks another fails the check before it is merged.
 
 ---
@@ -197,7 +210,7 @@ Never commit `.env` files, passwords, API keys or connection strings. Set them o
 
 ## Project structure
 
-```
+```text
 capstone-rsms/
 ├── .github/workflows/tests.yml   CI: tests + builds
 ├── backend/
