@@ -18,13 +18,15 @@ const entities = [
 
 const migrations = ['src/database/migrations/*{.ts,.js}'];
 
-// If DATABASE_URL is set (Railway / production), use the single connection
-// string with SSL. Otherwise fall back to the separate local dev variables.
+// If DATABASE_URL is set (Neon / production), use the single connection
+// string over TLS with the server certificate verified (ssl: true). Neon uses
+// publicly trusted certificates, so no custom CA is needed. Otherwise fall
+// back to the separate local dev variables.
 export const AppDataSource = process.env.DATABASE_URL
   ? new DataSource({
       type: 'postgres',
       url: process.env.DATABASE_URL,
-      ssl: { rejectUnauthorized: false },
+      ssl: true,
       entities,
       migrations,
       synchronize: false,

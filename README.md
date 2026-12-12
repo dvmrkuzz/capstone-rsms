@@ -144,7 +144,7 @@ npm run migration:run -w backend
 
 ### 5. Create the first admin account
 ```bash
-DATABASE_URL=<your-connection-string> ADMIN_PASSWORD=<choose-a-password> node create-admin.js
+DATABASE_URL=<your-connection-string> ADMIN_PASSWORD=<choose-a-password> node create-admin.mjs
 ```
 This creates (or resets) the `superadmin@sorsu.edu.ph` admin account. Always set `ADMIN_PASSWORD`. Document types and their fees are added in the database; they should follow the Registrar's official schedule of fees.
 
@@ -213,7 +213,7 @@ capstone-rsms/
 │   ├── dashboard/                Registrar Dashboard
 │   ├── kiosk/                    Kiosk
 │   └── asksorsu/                 Public Portal (AskSorSU)
-└── create-admin.js               creates the first admin account
+└── create-admin.mjs              creates the first admin account
 ```
 
 ---

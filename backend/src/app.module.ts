@@ -53,11 +53,12 @@ import { AppService } from './app.service';
         };
 
         if (databaseUrl) {
-          // Railway / production: single connection string, SSL required
+          // Neon / production: single connection string over TLS, with the
+          // server certificate verified (Neon uses publicly trusted certs).
           return {
             ...shared,
             url: databaseUrl,
-            ssl: { rejectUnauthorized: false },
+            ssl: true,
           };
         }
 
