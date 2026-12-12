@@ -1,6 +1,7 @@
 # Office of the University Registrar — External Services (Citizen's Charter)
-# Sorsogon State University – Bulan Campus
-# Source: Official service board posted at the Registrar's Office (transcribed July 2026)
+
+Sorsogon State University – Bulan Campus  
+Source: Official service board posted at the Registrar's Office (transcribed July 2026)
 
 ## 1. ENROLLMENT
 
@@ -8,7 +9,7 @@ Sorsogon State University caters different modes of enrollment: Online Enrollmen
 
 ### 1.1 Online Enrollment
 
-Online enrollment is one of the registration modes. The Office of the Registrar assists students who want to enroll online at Sorsogon State University using the link https://icloudph.com/sorsu/sias/.
+Online enrollment is one of the registration modes. The Office of the Registrar assists students who want to enroll online at Sorsogon State University using the link <https://icloudph.com/sorsu/sias/>.
 
 - Office/Division: Office of the Registrar
 - Classification: Simple
@@ -22,7 +23,7 @@ Online enrollment is one of the registration modes. The Office of the Registrar 
 | 2. Download the copy of the Certificate of Registration using SIAS Account. (*For Non-FHE proceed to step 3) | None | None for qualified FHE students. For Non-FHE: Tuition fee – Php 150/unit; Misc. Fee Old – Php 310; Misc. Fee New – Php 555 | 2 minutes | Students |
 | 3. Pay the required fees, present the Certificate of Registration. | 3. Issue the Official Receipt. | Tuition fee – Php 150/unit; Misc. Fee Old – Php 310; Misc. Fee New – Php 555 | 3 minutes | Cashier / Office of the Cashier |
 
-**TOTAL: 10 minutes**
+Total processing time: 10 minutes
 
 ### 1.2 Registrar-Assisted Enrollment
 
@@ -36,6 +37,7 @@ Registrar-Assisted enrollment is one of the registration modes of enrollment. Th
 - Who may avail: All incoming first-year tertiary students who passed the admission test and qualified for enrollment
 
 Checklist of Requirements (Where to Secure):
+
 - Admission Test Result (1 original) — Email from the Admission Office
 - SF9 / Report Card (1 original) — Last School Attended – Registrar's Office
 - Certificate of Good Moral Character (1 original) — Last School Attended – Registrar's Office
@@ -50,7 +52,7 @@ Checklist of Requirements (Where to Secure):
 | | 1.3 Send confirmation of enrollment to the student and advise to download the Certificate of Registration. | None | 2 minutes | |
 | 2. Download the Copy of Certificate of Registration (COR) using the SIAS. | None | None | 3 minutes | Registrar/Staff |
 
-**TOTAL: 15 minutes**
+Total processing time: 15 minutes
 
 #### 1.2.2 For Old Student
 
@@ -68,7 +70,7 @@ Registrar-Assisted enrollment for old students: the Office of the Registrar assi
 | 2. Download the copy of the Certificate of Registration using SIAS Account. | 2. Send confirmation of enrollment to the student and advise to download the Certificate of Registration. | None (for qualified students in the FHE) | 2 minutes | Registrar/Staff, Students |
 | 3. For Non-Free Higher Education (FHE): pay the required fees at the Cashier's office by showing the Certificate of Registration. | 3. Issue Official Receipt. | For Non-FHE: Tuition fee – Php 150/unit; Misc. Fee Old – Php 310; Misc. Fee New – Php 555 | 3 minutes | Cashier |
 
-**TOTAL: 13 minutes**
+Total processing time: 13 minutes
 
 ### 1.3 Face-to-Face Enrollment
 
@@ -84,6 +86,7 @@ Face-to-Face enrollment is one of the registration modes of enrollment. The Offi
 Checklist of Requirements (Where to Secure):
 
 For Transferee Students:
+
 - Admission Test Result (1 original) — Email from the Admission Office
 - Certificate of Good Moral Character (1 original) — Last School Attended – Registrar's Office
 - Official Transcript of Records or Certificate of Grades (1 original) — Last School Attended – Registrar's Office
@@ -96,6 +99,7 @@ For Transferee Students:
 For Returnee: None
 
 For Shifter:
+
 - Approved Shifting Form (1 original) — Last college attended – Registrar's Office
 - Evaluation of Grades (1 original) — Last college attended – Registrar's Office
 
@@ -107,7 +111,7 @@ For Irregular: None
 | [middle steps not fully legible in source photo] | | | | |
 | 3. For Non-FHE: pay the required fees, present the Certificate of Registration. | 3. Issue the Official Receipt. | Tuition fee – Php 150/unit; Misc. Fee Old – Php 310; Misc. Fee New – Php 555 | 3 minutes | Cashier |
 
-**TOTAL: 35 minutes**
+Total processing time: 35 minutes
 
 Note: Enrollment for Transferee, Shifter, Returnee, and Irregular students is qualified for multi-stage processing.
 
@@ -121,6 +125,7 @@ This service refers to one of the functions of the Registrar. The Office of the 
 - Who may avail: Students who are presently enrolled at Sorsogon State University
 
 Checklist of Requirements (Where to Secure):
+
 - Valid ID (1 original) — Respective ID User
 
 | Client Steps | Agency Action | Fees to be Paid | Processing Time | Person Responsible |
@@ -132,7 +137,7 @@ Checklist of Requirements (Where to Secure):
 | | 4.2 Record the transaction in the Digitalized Logbook. | None | 2 minutes | Registrar/Staff |
 | 5. Receive the requested documents. | 5. Issue the requested documents. | None | 2 minutes | Registrar/Staff |
 
-**TOTAL: 16 minutes**
+Total processing time: 16 minutes
 
 ## 3. APPLICATION FOR GRADUATION
 
@@ -144,6 +149,7 @@ This service refers to one of the functions of the Registrar. The Office of the 
 - Who may avail: Students who are enrolled as 4th or 5th year college and Graduate Student
 
 Checklist of Requirements (Where to Secure):
+
 - Student ID (1 original) — ICT Office – Front Desk
 
 | Client Steps | Agency Action | Fees to be Paid | Processing Time | Person Responsible |
@@ -156,6 +162,6 @@ Checklist of Requirements (Where to Secure):
 | 5. Submit the application for graduation. | 5. Sign in the application for graduation. | None | 15 minutes | Instructors of the enrolled subjects for the last semester; Registrar; Dean; Campus Director |
 | 6. Submit the application for graduation. | 6. Receive and record the application for graduation. | None | 3 minutes | Registrar/Staff |
 
-**TOTAL: 40 minutes**
+Total processing time: 40 minutes
 
 Note: Application for Graduation is qualified for multi-stage processing.

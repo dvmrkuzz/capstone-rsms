@@ -8,6 +8,21 @@ import { playNotificationSound } from '../lib/notificationSound'
 // Watches the same live data every page already polls and raises a toast +
 // chime the moment something new shows up — a walk-in visitor or a fresh
 // service request — no matter which dashboard page is currently open.
+// The fields of the live queue and request lists this hook reads.
+interface QueueEntry {
+  id: string
+  visitorName: string
+  queueNumber: string
+  queueStatus: string
+}
+
+interface RequestEntry {
+  id: string
+  status: string
+  trackingNumber: string
+  documentType?: { name: string } | null
+}
+
 export function useDashboardAlerts() {
   const navigate = useNavigate()
   const push = useNotificationStore(s => s.push)
@@ -28,7 +43,7 @@ export function useDashboardAlerts() {
 
   useEffect(() => {
     if (queueData === undefined) return
-    const queue: any[] = queueData.queue ?? []
+    const queue: QueueEntry[] = queueData.queue ?? []
     const currentIds = new Set<string>(queue.map(v => v.id))
 
     if (seenVisitorIds.current === null) {
@@ -36,14 +51,15 @@ export function useDashboardAlerts() {
       return
     }
 
-    const newOnes = queue.filter(v => !seenVisitorIds.current!.has(v.id) && v.queueStatus === 'waiting')
+    const seen = seenVisitorIds.current
+    const newOnes = queue.filter(v => !seen.has(v.id) && v.queueStatus === 'waiting')
     if (newOnes.length) {
       newOnes.forEach(v => {
         push({
           icon: 'visitor',
           title: 'New visitor checked in',
           message: `${v.visitorName} — Queue ${v.queueNumber}`,
-          onClick: () => navigate('/dashboard/counter'),
+          onClick: () => { void navigate('/dashboard/counter') },
         })
       })
       playNotificationSound()
@@ -53,7 +69,7 @@ export function useDashboardAlerts() {
 
   useEffect(() => {
     if (requestsData === undefined) return
-    const pending: any[] = (requestsData.data ?? []).filter((r: any) => r.status === 'pending')
+    const pending = ((requestsData.data ?? []) as RequestEntry[]).filter(r => r.status === 'pending')
     const currentIds = new Set<string>(pending.map(r => r.id))
 
     if (seenRequestIds.current === null) {
@@ -61,14 +77,15 @@ export function useDashboardAlerts() {
       return
     }
 
-    const newOnes = pending.filter(r => !seenRequestIds.current!.has(r.id))
+    const seen = seenRequestIds.current
+    const newOnes = pending.filter(r => !seen.has(r.id))
     if (newOnes.length) {
       newOnes.forEach(r => {
         push({
           icon: 'request',
           title: 'New service request',
           message: `${r.trackingNumber} — ${r.documentType?.name ?? 'Document request'}`,
-          onClick: () => navigate('/dashboard/requests'),
+          onClick: () => { void navigate('/dashboard/requests') },
         })
       })
       playNotificationSound()

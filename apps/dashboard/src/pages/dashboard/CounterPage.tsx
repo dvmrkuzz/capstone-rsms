@@ -36,31 +36,31 @@ export default function CounterPage() {
   const markServed = useMutation({
     mutationFn: (id: string) => api.patch(`/visitors/${id}/serve`, {}),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['visitors-queue-today'] })
-      queryClient.invalidateQueries({ queryKey: ['visitors-list'] })
+      void queryClient.invalidateQueries({ queryKey: ['visitors-queue-today'] })
+      void queryClient.invalidateQueries({ queryKey: ['visitors-list'] })
     },
   })
 
   const skipVisitor = useMutation({
     mutationFn: (id: string) => api.patch(`/visitors/${id}/skip`, {}),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['visitors-queue-today'] })
-      queryClient.invalidateQueries({ queryKey: ['visitors-list'] })
+      void queryClient.invalidateQueries({ queryKey: ['visitors-queue-today'] })
+      void queryClient.invalidateQueries({ queryKey: ['visitors-list'] })
     },
   })
 
   const recallVisitor = useMutation({
     mutationFn: (id: string) => api.patch(`/visitors/${id}/recall`, {}),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['visitors-queue-today'] })
-      queryClient.invalidateQueries({ queryKey: ['visitors-list'] })
+      void queryClient.invalidateQueries({ queryKey: ['visitors-queue-today'] })
+      void queryClient.invalidateQueries({ queryKey: ['visitors-list'] })
     },
   })
 
   const all: QueueVisitor[] = data?.queue ?? []
   const waiting = all.filter((v) => v.queueStatus === 'waiting')
   const skipped = all.filter((v) => v.queueStatus === 'skipped')
-  const nowServing = waiting[0] ?? null
+  const nowServing = waiting.at(0) ?? null
   const nextUp = waiting.slice(1, 6)
 
   const describe = (v: QueueVisitor) => {

@@ -24,7 +24,7 @@ export class UpdateVisitorTypeAndRequestStatus1783700000000
     // ─── 2. Fix visitor_logs.document_type_id: varchar → uuid + FK ──────────
     // Existing column is character varying; document_types.id is uuid.
     // NULLIF handles empty strings; invalid values would abort safely.
-    const colType: Array<{ data_type: string }> = await queryRunner.query(`
+    const colType: { data_type: string }[] = await queryRunner.query(`
       SELECT data_type FROM information_schema.columns
       WHERE table_name = 'visitor_logs' AND column_name = 'document_type_id'
     `);
@@ -59,7 +59,7 @@ export class UpdateVisitorTypeAndRequestStatus1783700000000
     // plus any other existing labels (e.g. rejected) preserved.
     // Old label 'ready' is renamed to 'ready_for_pickup'.
 
-    const labelRows: Array<{ enumlabel: string }> = await queryRunner.query(`
+    const labelRows: { enumlabel: string }[] = await queryRunner.query(`
       SELECT e.enumlabel
       FROM pg_enum e
       JOIN pg_type t ON t.oid = e.enumtypid

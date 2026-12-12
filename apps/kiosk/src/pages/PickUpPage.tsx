@@ -28,7 +28,7 @@ export default function PickUpPage() {
   // details in router state -- by a refresh, a bookmark, or a direct URL --
   // return to the welcome screen rather than submitting an incomplete record.
   useEffect(() => {
-    if (!visitor?.firstName) navigate('/', { replace: true })
+    if (!visitor?.firstName) void navigate('/', { replace: true })
   }, [visitor, navigate])
 
   const firstName = visitor?.firstName ?? ''
@@ -168,7 +168,7 @@ export default function PickUpPage() {
           </div>
 
           <button
-            onClick={handleSubmit}
+            onClick={() => { void handleSubmit() }}
             disabled={!fullName || submitting}
             className="w-full py-5 text-white rounded-2xl text-xl font-black tracking-wide disabled:opacity-50 transition active:scale-95"
             style={{ background: 'linear-gradient(135deg, #7B1113, #A01515)' }}

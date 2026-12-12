@@ -1,7 +1,7 @@
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import Anthropic from '@anthropic-ai/sdk';
-import { AnalyticsService } from './analytics.service';
+import { AnalyticsService, FullAnalytics } from './analytics.service';
 
 @Injectable()
 export class AiReportService {
@@ -10,13 +10,13 @@ export class AiReportService {
     private readonly configService: ConfigService,
   ) {}
 
-  async generateReport(): Promise<{ report: string; analytics: any }> {
+  async generateReport(): Promise<{ report: string; analytics: FullAnalytics }> {
     const analytics = await this.analyticsService.getFullAnalytics();
     const report = await this.callClaude(analytics);
     return { report, analytics };
   }
 
-  private async callClaude(analytics: any): Promise<string> {
+  private async callClaude(analytics: FullAnalytics): Promise<string> {
     const apiKey = this.configService.get<string>('anthropic.apiKey');
     const model =
       this.configService.get<string>('anthropic.model') ?? 'claude-haiku-4-5';
@@ -55,11 +55,12 @@ export class AiReportService {
     }
   }
 
-  private buildPrompt(analytics: any): string {
+  private buildPrompt(analytics: FullAnalytics): string {
     const { requestStats, documentStats, visitorStats, peakDays, monthlyTrend, userStats } = analytics;
 
-    const topDocument = documentStats[0]?.name ?? 'N/A';
-    const peakDay = peakDays[0]?.day ?? 'N/A';
+    // getPeakDays() returns { byWeekday, peakDate }; byWeekday is sorted busiest first.
+    const busiest = peakDays.byWeekday.at(0);
+    const peakDay = busiest?.day ?? 'N/A';
     const currentMonth = new Date().toLocaleDateString('en-PH', { month: 'long', year: 'numeric' });
 
     return `You are an administrative report writer for the Registrar's Office of Sorsogon State University - Bulan Campus.
@@ -77,17 +78,17 @@ OPERATIONAL DATA:
 - Completion rate: ${requestStats.completionRate}%
 
 DOCUMENT REQUEST BREAKDOWN:
-${documentStats.slice(0, 5).map((d: any) => `- ${d.name}: ${d.count} requests (${d.released} released)`).join('\n')}
+${documentStats.slice(0, 5).map((d) => `- ${d.name}: ${d.count} requests (${d.released} released)`).join('\n')}
 
 VISITOR STATISTICS:
 - Total visitors logged: ${visitorStats.total}
 - Visitors today: ${visitorStats.today}
-- Most common purpose: ${visitorStats.byPurpose[0]?.purpose?.replace('_', ' ') ?? 'N/A'}
+- Most common purpose: ${visitorStats.byPurpose.at(0)?.purpose?.replace('_', ' ') ?? 'N/A'}
 
-PEAK TRANSACTION DAY: ${peakDay} (${peakDays[0]?.count ?? 0} requests)
+PEAK TRANSACTION DAY: ${peakDay} (${busiest?.count ?? 0} requests)
 
 MONTHLY TREND (last 6 months):
-${monthlyTrend.map((m: any) => `- ${m.month}: ${m.requests} requests, ${m.released} released`).join('\n')}
+${monthlyTrend.map((m) => `- ${m.month}: ${m.requests} requests, ${m.released} released`).join('\n')}
 
 USER ACCOUNTS:
 - Total registered users: ${userStats.total}

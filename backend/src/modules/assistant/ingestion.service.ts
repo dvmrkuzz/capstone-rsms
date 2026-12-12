@@ -32,7 +32,7 @@ export class IngestionService implements OnModuleInit {
   onModuleInit() {
     // Kick off ingestion in the background — don't block Nest's bootstrap.
     // The assistant falls back to "no context" answers until this resolves.
-    this.ready = this.ingest().catch((err) => {
+    this.ready = this.ingest().catch((err: unknown) => {
       this.logger.error('Knowledge base ingestion failed', err as Error);
     });
   }
@@ -49,7 +49,7 @@ export class IngestionService implements OnModuleInit {
    * still be saved even if re-indexing fails.
    */
   async refresh(): Promise<void> {
-    this.ready = this.ingest().catch((err) => {
+    this.ready = this.ingest().catch((err: unknown) => {
       this.logger.error('Knowledge base refresh failed', err as Error);
     });
     await this.ready;
@@ -224,8 +224,10 @@ export class IngestionService implements OnModuleInit {
         month: 'long',
         day: 'numeric',
       });
-      const until = a.expiresAt
-        ? ` This announcement is in effect until ${a.expiresAt.toLocaleDateString('en-PH', {
+      // expires_at is a nullable column: null means "never expires".
+      const expiresAt = a.expiresAt as Date | null;
+      const until = expiresAt
+        ? ` This announcement is in effect until ${expiresAt.toLocaleDateString('en-PH', {
             year: 'numeric',
             month: 'long',
             day: 'numeric',
@@ -239,7 +241,7 @@ export class IngestionService implements OnModuleInit {
         metadata: {
           source: 'announcement',
           announcementId: a.id,
-          expiresAt: a.expiresAt ? a.expiresAt.toISOString() : null,
+          expiresAt: expiresAt ? expiresAt.toISOString() : null,
         },
       });
     });
@@ -247,17 +249,18 @@ export class IngestionService implements OnModuleInit {
 
   private async loadDocumentTypes(): Promise<Document[]> {
     const types = await this.documentTypeRepository.find({ where: { isActive: true } });
-    return types.map(
-      (dt) =>
-        new Document({
-          pageContent:
-            `Document: ${dt.name}. ${dt.description ?? ''} ` +
-            `Processing time: ${dt.processingDays} working day(s). ` +
-            `Fee: ${this.describeFee(dt)}. ` +
-            `${dt.requiresClearance ? 'Requires clearance before release.' : ''}`,
-          metadata: { source: 'document_type', documentTypeId: dt.id },
-        }),
-    );
+    return types.map((dt) => {
+      // description is a nullable column.
+      const description = dt.description as string | null;
+      return new Document({
+        pageContent:
+          `Document: ${dt.name}. ${description ?? ''} ` +
+          `Processing time: ${dt.processingDays} working day(s). ` +
+          `Fee: ${this.describeFee(dt)}. ` +
+          (dt.requiresClearance ? 'Requires clearance before release.' : ''),
+        metadata: { source: 'document_type', documentTypeId: dt.id },
+      });
+    });
   }
 
   /**
@@ -272,9 +275,11 @@ export class IngestionService implements OnModuleInit {
     const per = dt.pagesBased ? ' per page' : '';
     const parts: string[] = [`Php ${base.toFixed(2)}${per} (regular)`];
 
-    if (dt.expressFee !== null && dt.expressFee !== undefined) {
+    // express_fee is a nullable column: null means no express lane.
+    const expressFee = dt.expressFee as number | string | null | undefined;
+    if (expressFee !== null && expressFee !== undefined) {
       parts.push(
-        `Php ${Number(dt.expressFee).toFixed(2)}${per} for the express lane (faster processing)`,
+        `Php ${Number(expressFee).toFixed(2)}${per} for the express lane (faster processing)`,
       );
     }
     let text = parts.join(', or ');

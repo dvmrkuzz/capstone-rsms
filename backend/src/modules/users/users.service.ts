@@ -3,11 +3,12 @@ import {
     ConflictException, ForbiddenException,
   } from '@nestjs/common';
   import { InjectRepository } from '@nestjs/typeorm';
-  import { Repository, ILike } from 'typeorm';
+  import { FindOptionsWhere, Repository, ILike } from 'typeorm';
   import { ConfigService } from '@nestjs/config';
   import * as bcrypt from 'bcrypt';
   import { User, UserRole } from '../../database/entities/user.entity';
   import { CreateUserDto, UpdateUserDto, ChangeRoleDto } from './dto';
+  import { blankToUndefined, withoutPasswordHash } from '../../common/utils/user-fields';
   
   export interface PaginatedUsers {
     data: Omit<User, 'passwordHash'>[];
@@ -33,7 +34,7 @@ import {
     ): Promise<PaginatedUsers> {
       const skip = (page - 1) * limit;
   
-      const where: any = {};
+      const where: FindOptionsWhere<User> = {};
       if (role) where.role = role;
       if (search) {
         const [byFirst, byLast, byEmail] = await Promise.all([
@@ -62,7 +63,7 @@ import {
         );
   
         return {
-          data: unique.map(({ passwordHash: _, ...u }) => u as Omit<User, 'passwordHash'>),
+          data: unique.map(withoutPasswordHash),
           total: unique.length,
           page,
           limit,
@@ -78,7 +79,7 @@ import {
       });
   
       return {
-        data: users.map(({ passwordHash: _, ...u }) => u as Omit<User, 'passwordHash'>),
+        data: users.map(withoutPasswordHash),
         total,
         page,
         limit,
@@ -89,8 +90,7 @@ import {
     async findOne(id: string): Promise<Omit<User, 'passwordHash'>> {
       const user = await this.userRepository.findOne({ where: { id } });
       if (!user) throw new NotFoundException('User not found');
-      const { passwordHash: _, ...result } = user;
-      return result as Omit<User, 'passwordHash'>;
+      return withoutPasswordHash(user);
     }
   
     async create(dto: CreateUserDto): Promise<Omit<User, 'passwordHash'>> {
@@ -119,12 +119,11 @@ import {
         email: dto.email,
         passwordHash,
         role: dto.role,
-        studentId: dto.studentId?.trim() || undefined,
+        studentId: blankToUndefined(dto.studentId),
       });
   
       const saved = await this.userRepository.save(user);
-      const { passwordHash: _, ...result } = saved;
-      return result as Omit<User, 'passwordHash'>;
+      return withoutPasswordHash(saved);
     }
   
     async update(
@@ -148,7 +147,7 @@ import {
         ...(dto.lastName && { lastName: dto.lastName }),
         ...(dto.email && { email: dto.email }),
         ...(dto.studentId !== undefined && {
-          studentId: dto.studentId?.trim() || undefined,
+          studentId: blankToUndefined(dto.studentId),
         }),
       });
   

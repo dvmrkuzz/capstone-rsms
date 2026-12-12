@@ -1,4 +1,4 @@
-import { IsString, MinLength, IsOptional, IsInt, IsBoolean } from 'class-validator';
+import { IsString, MinLength, IsOptional, IsInt } from 'class-validator';
 
 export class CreateFaqDto {
   @IsString()

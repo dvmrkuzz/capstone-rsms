@@ -22,7 +22,7 @@ import {
       return super.canActivate(context);
     }
 
-    handleRequest(err: any, user: any) {
+    handleRequest<TUser = unknown>(err: unknown, user: TUser | false | null): TUser {
       if (err || !user) {
         throw new UnauthorizedException('Invalid or expired token');
       }

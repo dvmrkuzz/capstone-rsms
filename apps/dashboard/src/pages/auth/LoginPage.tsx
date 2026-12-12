@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
+import { isAxiosError } from 'axios'
 import { useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -8,6 +9,9 @@ import api from '../../lib/api'
 import { useAuthStore } from '../../store/auth.store'
 import type { AuthResponse } from '../../types'
 import logo from '../../assets/logo.png'
+
+// Tailwind reads the focus-ring colour from this CSS custom property.
+const RING_STYLE = { '--tw-ring-color': '#7B1113' } as CSSProperties
 
 const loginSchema = z.object({
   email: z.string().email('Enter a valid email address'),
@@ -42,17 +46,18 @@ export default function LoginPage() {
       }
 
       setAuth(user, accessToken)
-      navigate('/dashboard')
-    } catch (err: any) {
-      const status = err.response?.status
+      void navigate('/dashboard')
+    } catch (err: unknown) {
+      const response = isAxiosError(err) ? err.response : undefined
+      const status = response?.status
       if (status === 429) {
         setServerError('Too many login attempts. Please wait a minute and try again.')
       } else if (status === 401) {
         setServerError('Invalid email or password.')
-      } else if (!err.response) {
+      } else if (!response) {
         setServerError('Cannot reach the server. Check your connection and try again.')
       } else {
-        const message = err.response?.data?.message
+        const message = (response.data as { message?: string | string[] } | undefined)?.message
         setServerError(
           (Array.isArray(message) ? message[0] : message) ?? 'Login failed. Please try again.'
         )
@@ -128,7 +133,7 @@ export default function LoginPage() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+          <form onSubmit={(e) => { void handleSubmit(onSubmit)(e) }} className="space-y-5">
 
             {/* Email */}
             <div>
@@ -140,7 +145,7 @@ export default function LoginPage() {
                 type="email"
                 placeholder="you@sorsu.edu.ph"
                 className="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:border-transparent transition"
-                style={{ '--tw-ring-color': '#7B1113' } as any}
+                style={RING_STYLE}
               />
               {errors.email && (
                 <p className="text-red-500 text-xs mt-1">{errors.email.message}</p>
@@ -158,7 +163,7 @@ export default function LoginPage() {
                   type={showPassword ? 'text' : 'password'}
                   placeholder="••••••••"
                   className="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:border-transparent transition pr-10"
-                  style={{ '--tw-ring-color': '#7B1113' } as any}
+                  style={RING_STYLE}
                 />
                 <button
                   type="button"

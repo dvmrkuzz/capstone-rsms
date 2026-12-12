@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, LessThan, Or, IsNull } from 'typeorm';
+import { FindOptionsWhere, Repository } from 'typeorm';
 import {
   Announcement,
   AnnouncementTarget,
@@ -29,7 +29,7 @@ export class AnnouncementsService {
 
   async findAll(page = 1, limit = 10, target?: AnnouncementTarget) {
     const skip = (page - 1) * limit;
-    const where: any = {};
+    const where: FindOptionsWhere<Announcement> = {};
     if (target) where.target = target;
 
     const [announcements, total] = await this.announcementRepository.findAndCount({
@@ -41,16 +41,20 @@ export class AnnouncementsService {
     });
 
     return {
-      data: announcements.map((a) => ({
-        ...a,
-        createdBy: a.createdBy
-          ? {
-              id: a.createdBy.id,
-              firstName: a.createdBy.firstName,
-              lastName: a.createdBy.lastName,
-            }
-          : null,
-      })),
+      data: announcements.map((a) => {
+        // Left-joined relation: null if the author account was deleted.
+        const createdBy = a.createdBy as Announcement['createdBy'] | null;
+        return {
+          ...a,
+          createdBy: createdBy
+            ? {
+                id: createdBy.id,
+                firstName: createdBy.firstName,
+                lastName: createdBy.lastName,
+              }
+            : null,
+        };
+      }),
       total,
       page,
       limit,
@@ -60,7 +64,7 @@ export class AnnouncementsService {
 
   async findActive(target?: AnnouncementTarget) {
     const now = new Date();
-    const where: any = {
+    const where: FindOptionsWhere<Announcement> = {
       isActive: true,
     };
     if (target) where.target = target;
@@ -71,7 +75,11 @@ export class AnnouncementsService {
     });
 
     return announcements.filter(
-      (a) => !a.expiresAt || new Date(a.expiresAt) > now,
+      // expires_at is a nullable column: null means "never expires".
+      (a) => {
+        const expiresAt = a.expiresAt as Date | null;
+        return !expiresAt || new Date(expiresAt) > now;
+      },
     );
   }
 
@@ -100,7 +108,7 @@ export class AnnouncementsService {
   }
 
   async update(id: string, dto: UpdateAnnouncementDto): Promise<Announcement> {
-    const announcement = await this.findOne(id);
+    await this.findOne(id); // throws NotFoundException if it does not exist
     await this.announcementRepository.update(id, {
       ...(dto.title && { title: dto.title }),
       ...(dto.content && { content: dto.content }),

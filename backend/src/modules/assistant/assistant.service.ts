@@ -23,14 +23,15 @@ const STATUS_LABELS: Record<RequestStatus, string> = {
 export interface ChatResult {
   answer: string;
   intent: 'tracking' | 'document_request' | 'general';
-  sources?: Array<Record<string, any>>;
+  sources?: Record<string, unknown>[];
   fallback?: boolean;
 }
 
 @Injectable()
 export class AssistantService {
   private readonly logger = new Logger(AssistantService.name);
-  private readonly anthropic: Anthropic | null;
+  // Left undefined when no API key is configured (raw-text fallback mode).
+  private readonly anthropic?: Anthropic;
   private readonly modelName: string;
 
   constructor(
@@ -42,7 +43,7 @@ export class AssistantService {
     const apiKey = this.configService.get<string>('anthropic.apiKey');
     this.modelName =
       this.configService.get<string>('anthropic.model') ?? 'claude-haiku-4-5';
-    this.anthropic = apiKey ? new Anthropic({ apiKey }) : null;
+    this.anthropic = apiKey ? new Anthropic({ apiKey }) : undefined;
     if (!this.anthropic) {
       this.logger.warn(
         'ANTHROPIC_API_KEY not set — the assistant will only return raw document fallback answers.',
@@ -85,7 +86,9 @@ export class AssistantService {
 
     try {
       const request = await this.servicesService.findByTracking(trackingNumber);
-      const label = STATUS_LABELS[request.status as RequestStatus] ?? request.status;
+      // Fall back to the raw status for any value missing from the label map.
+      const labels: Partial<Record<string, string>> = STATUS_LABELS;
+      const label = labels[request.status] ?? request.status;
       const docName = request.documentType?.name ?? 'your document';
 
       let answer = `Your request ${trackingNumber} for ${docName} is currently: **${label}**.`;
@@ -150,7 +153,7 @@ export class AssistantService {
     }
   }
 
-  private rawFallback(docs: Document[], sources: Record<string, any>[]): ChatResult {
+  private rawFallback(docs: Document[], sources: Record<string, unknown>[]): ChatResult {
     if (!docs.length) {
       return {
         intent: 'general',

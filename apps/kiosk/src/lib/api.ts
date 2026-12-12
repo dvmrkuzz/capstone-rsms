@@ -23,7 +23,7 @@ api.interceptors.response.use(
     if (error.response?.status === 401) {
       localStorage.removeItem('rsms_token')
       localStorage.removeItem('rsms_user')
-      window.location.href = '/login'
+      window.location.assign('/login')
     }
     return Promise.reject(error)
   }

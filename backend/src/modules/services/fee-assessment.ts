@@ -34,11 +34,18 @@ export interface Assessment {
  * because the page count is only certain once the record has been retrieved.
  * Such an assessment is returned with indicative set to true.
  */
+/**
+ * The document-type fields the assessment reads. The two nullable columns
+ * are typed as possibly missing, because rows loaded from older data (and
+ * test fixtures) may not carry them.
+ */
+export type FeeSource = Pick<DocumentType, 'name' | 'fee' | 'pagesBased'> & {
+  expressFee?: DocumentType['expressFee'];
+  documentaryStamps?: DocumentType['documentaryStamps'] | null;
+};
+
 export function assessFees(
-  documentType: Pick<
-    DocumentType,
-    'name' | 'fee' | 'pagesBased' | 'expressFee' | 'documentaryStamps'
-  >,
+  documentType: FeeSource,
   copies: number,
   pages: number | null,
   isExpress: boolean,

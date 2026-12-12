@@ -3,7 +3,7 @@ import logo from '../assets/logo.png'
 export default function LoginPage() {
   const handleGoogle = () => {
     const apiUrl = import.meta.env.VITE_API_URL ?? '/api/v1'
-    window.location.href = `${apiUrl}/auth/google`
+    window.location.assign(`${apiUrl}/auth/google`)
   }
 
   return (

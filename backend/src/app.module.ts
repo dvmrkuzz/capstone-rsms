@@ -53,11 +53,12 @@ import { AppService } from './app.service';
         };
 
         if (databaseUrl) {
-          // Railway / production: single connection string, SSL required
+          // Neon / production: single connection string over TLS, with the
+          // server certificate verified (Neon uses publicly trusted certs).
           return {
             ...shared,
             url: databaseUrl,
-            ssl: { rejectUnauthorized: false },
+            ssl: true,
           };
         }
 
@@ -94,4 +95,5 @@ import { AppService } from './app.service';
     },
   ],
 })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class -- NestJS modules are configured by the @Module decorator, so the class body is empty by design
 export class AppModule {}

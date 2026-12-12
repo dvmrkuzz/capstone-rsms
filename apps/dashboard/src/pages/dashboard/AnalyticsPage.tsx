@@ -11,13 +11,120 @@ import StatCard from '../../components/ui/StatCard'
 import { useAuthStore } from '../../store/auth.store'
 import Skeleton from '../../components/ui/Skeleton'
 
-const STATUS_COLORS: Record<string, string> = {
+const STATUS_COLORS: Partial<Record<string, string>> = {
   pending: '#F59E0B',
   processing: '#3B82F6',
   ready: '#8B5CF6',
   released: '#10B981',
   cancelled: '#6B7280',
   rejected: '#EF4444',
+}
+
+// The parts of GET /analytics this page reads.
+interface AnalyticsData {
+  requestStats?: {
+    total: number
+    completionRate: number
+    pendingRate: number
+    byStatus: Partial<Record<string, number>>
+  }
+  documentStats?: { name: string; count: number; released: number }[]
+  visitorStats?: { total: number; today: number }
+  peakDays?: {
+    byWeekday?: { day: string; count: number }[]
+    peakDate?: { date: string; count: number } | null
+  }
+  monthlyTrend?: { month: string; requests: number; released: number }[]
+}
+
+type AnalyticsSummary = ReturnType<typeof summarize>
+
+// Derived figures for the summary cards, charts and printable report.
+// Every figure is an all-time aggregate from the backend (no date filter).
+function summarize(analytics: AnalyticsData | undefined) {
+  const { requestStats, documentStats, visitorStats, peakDays, monthlyTrend } = analytics ?? {}
+
+  const statusPieData = requestStats
+    ? Object.entries(requestStats.byStatus)
+        .filter(([, v]) => (v ?? 0) > 0)
+        .map(([name, value]) => ({ name, value: value ?? 0 }))
+    : []
+
+  // Percentage per status, used in the legend and tooltip so no labels float over the chart.
+  const statusTotal = statusPieData.reduce((s, d) => s + d.value, 0)
+  const statusPct: Partial<Record<string, number>> = Object.fromEntries(
+    statusPieData.map((d) => [d.name, statusTotal > 0 ? Math.round((d.value / statusTotal) * 100) : 0]),
+  )
+
+  const topDoc = documentStats?.at(0)
+  const peak = peakDays?.byWeekday?.at(0)
+  const peakDate = peakDays?.peakDate
+  const peakDateLabel = peakDate
+    ? new Date(`${peakDate.date}T00:00:00`).toLocaleDateString('en-PH', {
+        year: 'numeric', month: 'short', day: 'numeric',
+      })
+    : null
+
+  return {
+    statusPieData,
+    statusPct,
+    topDoc,
+    topDocument: topDoc?.name ?? '—',
+    peak,
+    peakDay: peak?.day ?? '—',
+    peakDate,
+    peakDateLabel,
+    totalReq: requestStats?.total ?? 0,
+    releasedCount: requestStats?.byStatus.released ?? 0,
+    completionRate: requestStats?.completionRate ?? 0,
+    pendingRate: requestStats?.pendingRate ?? 0,
+    pendingCount: requestStats?.byStatus.pending ?? 0,
+    visitorsTotal: visitorStats?.total ?? 0,
+    visitorsToday: visitorStats?.today ?? 0,
+    documentChartData: documentStats?.slice(0, 6) ?? [],
+    monthlyTrend: monthlyTrend ?? [],
+  }
+}
+
+function describeTopDocument(topDoc: AnalyticsSummary['topDoc']): string {
+  return topDoc
+    ? `Most-requested document across all records. ${topDoc.name}: ${topDoc.count} total request(s), of which ${topDoc.released} released. All time.`
+    : 'Most-requested document across all records (all time).'
+}
+
+function describePeak({ peak, peakDate, peakDateLabel }: AnalyticsSummary): string {
+  if (!peak) {
+    return 'The weekday with the most requests across all records. This is an all-time weekday pattern, not a specific week.'
+  }
+  const busiestDay =
+    peakDate && peakDateLabel
+      ? ` The single busiest day so far was ${peakDateLabel}, with ${peakDate.count} request(s).`
+      : ''
+  return `${peak.day} is the busiest weekday across all records, with ${peak.count} request(s) filed on ${peak.day}s in total. This is an all-time weekday pattern, not a specific week.${busiestDay}`
+}
+
+function AnalyticsSkeleton() {
+  return (
+    <div className="space-y-6" role="status" aria-busy="true">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+            <Skeleton className="h-3 w-24 mb-3" />
+            <Skeleton className="h-8 w-20" />
+          </div>
+        ))}
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {Array.from({ length: 2 }).map((_, i) => (
+          <div key={i} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+            <Skeleton className="h-4 w-40 mb-4" />
+            <Skeleton className="h-56 w-full rounded-xl" />
+          </div>
+        ))}
+      </div>
+      <span className="sr-only">Loading analytics</span>
+    </div>
+  )
 }
 
 export default function AnalyticsPage() {
@@ -27,7 +134,7 @@ export default function AnalyticsPage() {
 
   const { data: analytics, isLoading } = useQuery({
     queryKey: ['analytics-full'],
-    queryFn: () => api.get('/analytics').then(r => r.data),
+    queryFn: () => api.get<AnalyticsData>('/analytics').then(r => r.data),
   })
 
   const generateReport = useMutation({
@@ -35,59 +142,15 @@ export default function AnalyticsPage() {
     onSuccess: (data) => setAiReport(data.report),
   })
 
-  if (isLoading) {
-    return (
-      <div className="space-y-6" role="status" aria-busy="true">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
-              <Skeleton className="h-3 w-24 mb-3" />
-              <Skeleton className="h-8 w-20" />
-            </div>
-          ))}
-        </div>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          {Array.from({ length: 2 }).map((_, i) => (
-            <div key={i} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
-              <Skeleton className="h-4 w-40 mb-4" />
-              <Skeleton className="h-56 w-full rounded-xl" />
-            </div>
-          ))}
-        </div>
-        <span className="sr-only">Loading analytics</span>
-      </div>
-    )
-  }
+  if (isLoading) return <AnalyticsSkeleton />
 
-  const { requestStats, documentStats, visitorStats, peakDays, monthlyTrend } = analytics ?? {}
-
-  const statusPieData = requestStats
-    ? Object.entries(requestStats.byStatus)
-        .filter(([, v]) => (v as number) > 0)
-        .map(([name, value]) => ({ name, value: value as number }))
-    : []
-
-  // Percentage per status, used in the legend and tooltip so no labels float over the chart.
-  const statusTotal = statusPieData.reduce((s, d) => s + d.value, 0)
-  const statusPct: Record<string, number> = Object.fromEntries(
-    statusPieData.map((d) => [d.name, statusTotal > 0 ? Math.round((d.value / statusTotal) * 100) : 0]),
-  )
-
-  const topDocument = documentStats?.[0]?.name ?? '—'
-  const peakDay = peakDays?.byWeekday?.[0]?.day ?? '—'
-
-  // Derived detail for the summary-card captions and hover tooltips.
-  // Every figure below is an all-time aggregate from the backend (no date filter).
-  const topDoc = documentStats?.[0] as { name: string; count: number; released: number } | undefined
-  const peak = peakDays?.byWeekday?.[0] as { day: string; count: number } | undefined
-  const peakDate = peakDays?.peakDate as { date: string; count: number } | null | undefined
-  const peakDateLabel = peakDate
-    ? new Date(`${peakDate.date}T00:00:00`).toLocaleDateString('en-PH', {
-        year: 'numeric', month: 'short', day: 'numeric',
-      })
-    : null
-  const totalReq = requestStats?.total ?? 0
-  const releasedCount = requestStats?.byStatus?.released ?? 0
+  const summary = summarize(analytics)
+  const {
+    statusPieData, statusPct, topDocument, topDoc, peakDay, peakDateLabel,
+    totalReq, releasedCount, completionRate, pendingRate, pendingCount,
+    visitorsTotal, visitorsToday, documentChartData, monthlyTrend,
+  } = summary
+  const peakHint = describePeak(summary)
 
   const reportDate = new Date().toLocaleDateString('en-PH', {
     year: 'numeric', month: 'long', day: 'numeric',
@@ -135,7 +198,7 @@ export default function AnalyticsPage() {
         <StatCard
           icon={<FileText className="w-6 h-6" style={{ color: '#7B1113' }} />}
           bg="bg-[#F9F0F0]"
-          value={requestStats?.total ?? 0}
+          value={totalReq}
           label="Total Requests"
           caption="All requests to date"
           hint={`Cumulative number of document requests ever filed, across all statuses, as of ${reportDate}.`}
@@ -143,7 +206,7 @@ export default function AnalyticsPage() {
         <StatCard
           icon={<TrendingUp className="w-6 h-6 text-green-600" />}
           bg="bg-green-50"
-          value={`${requestStats?.completionRate ?? 0}%`}
+          value={`${completionRate}%`}
           label="Completion Rate"
           caption="Released ÷ all requests"
           hint={`Share of all requests that reached the Released status: ${releasedCount} of ${totalReq} requests, all time.`}
@@ -155,11 +218,7 @@ export default function AnalyticsPage() {
           label="Top Document"
           small
           caption={topDoc ? `${topDoc.count} request${topDoc.count === 1 ? '' : 's'} · all time` : undefined}
-          hint={
-            topDoc
-              ? `Most-requested document across all records. ${topDoc.name}: ${topDoc.count} total request(s), of which ${topDoc.released} released. All time.`
-              : 'Most-requested document across all records (all time).'
-          }
+          hint={describeTopDocument(topDoc)}
         />
         <StatCard
           icon={<Calendar className="w-6 h-6 text-purple-600" />}
@@ -168,15 +227,7 @@ export default function AnalyticsPage() {
           label="Busiest Weekday"
           small
           caption={peakDateLabel ? `Peak day: ${peakDateLabel}` : 'By request volume · all time'}
-          hint={
-            peak
-              ? `${peak.day} is the busiest weekday across all records, with ${peak.count} request(s) filed on ${peak.day}s in total. This is an all-time weekday pattern, not a specific week.${
-                  peakDate && peakDateLabel
-                    ? ` The single busiest day so far was ${peakDateLabel}, with ${peakDate.count} request(s).`
-                    : ''
-                }`
-              : 'The weekday with the most requests across all records. This is an all-time weekday pattern, not a specific week.'
-          }
+          hint={peakHint}
         />
       </div>
 
@@ -185,7 +236,7 @@ export default function AnalyticsPage() {
         <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-5">
           <h3 className="font-bold text-gray-800 mb-4">Requests by Document Type</h3>
           <ResponsiveContainer width="100%" height={220}>
-            <BarChart data={documentStats?.slice(0, 6) ?? []} margin={{ top: 0, right: 0, left: -20, bottom: 40 }}>
+            <BarChart data={documentChartData} margin={{ top: 0, right: 0, left: -20, bottom: 40 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#F3F4F6" />
               <XAxis dataKey="name" tick={{ fontSize: 11 }} angle={-35} textAnchor="end" interval={0} />
               <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
@@ -234,7 +285,7 @@ export default function AnalyticsPage() {
       <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-5 no-print">
         <h3 className="font-bold text-gray-800 mb-4">Monthly Trend (Last 6 Months)</h3>
         <ResponsiveContainer width="100%" height={220}>
-          <LineChart data={monthlyTrend ?? []} margin={{ top: 0, right: 10, left: -20, bottom: 0 }}>
+          <LineChart data={monthlyTrend} margin={{ top: 0, right: 10, left: -20, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#F3F4F6" />
             <XAxis dataKey="month" tick={{ fontSize: 11 }} />
             <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
@@ -250,15 +301,15 @@ export default function AnalyticsPage() {
       <div className="grid grid-cols-3 gap-4 no-print">
         <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-5">
           <p className="text-sm text-gray-500 mb-1">Total Visitors Logged</p>
-          <p className="text-3xl font-black text-gray-800">{visitorStats?.total ?? 0}</p>
+          <p className="text-3xl font-black text-gray-800">{visitorsTotal}</p>
         </div>
         <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-5">
           <p className="text-sm text-gray-500 mb-1">Visitors Today</p>
-          <p className="text-3xl font-black text-gray-800">{visitorStats?.today ?? 0}</p>
+          <p className="text-3xl font-black text-gray-800">{visitorsToday}</p>
         </div>
         <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-5">
           <p className="text-sm text-gray-500 mb-1">Pending Requests Rate</p>
-          <p className="text-3xl font-black text-amber-600">{requestStats?.pendingRate ?? 0}%</p>
+          <p className="text-3xl font-black text-amber-600">{pendingRate}%</p>
         </div>
       </div>
 
@@ -297,19 +348,19 @@ export default function AnalyticsPage() {
           {/* Highlighted key metrics */}
           <div className="grid grid-cols-4 gap-3 px-6 pt-5">
             <div className="rounded-lg p-3 text-center" style={{ background: '#F9F0F0' }}>
-              <p className="text-2xl font-black" style={{ color: '#7B1113' }}>{requestStats?.total ?? 0}</p>
+              <p className="text-2xl font-black" style={{ color: '#7B1113' }}>{totalReq}</p>
               <p className="text-xs text-gray-500 mt-0.5">Total Requests (all time)</p>
             </div>
             <div className="rounded-lg p-3 text-center bg-green-50">
-              <p className="text-2xl font-black text-green-700">{requestStats?.completionRate ?? 0}%</p>
+              <p className="text-2xl font-black text-green-700">{completionRate}%</p>
               <p className="text-xs text-gray-500 mt-0.5">Completion Rate (released ÷ total)</p>
             </div>
             <div className="rounded-lg p-3 text-center bg-amber-50">
-              <p className="text-2xl font-black text-amber-600">{requestStats?.byStatus?.pending ?? 0}</p>
+              <p className="text-2xl font-black text-amber-600">{pendingCount}</p>
               <p className="text-xs text-gray-500 mt-0.5">Pending</p>
             </div>
             <div className="rounded-lg p-3 text-center bg-blue-50">
-              <p className="text-2xl font-black text-blue-700">{visitorStats?.total ?? 0}</p>
+              <p className="text-2xl font-black text-blue-700">{visitorsTotal}</p>
               <p className="text-xs text-gray-500 mt-0.5">Visitors Logged</p>
             </div>
           </div>

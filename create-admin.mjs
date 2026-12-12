@@ -1,5 +1,7 @@
-const { Client } = require('pg');
-const bcrypt = require('bcrypt');
+import pg from 'pg';
+import bcrypt from 'bcrypt';
+
+const { Client } = pg;
 
 const EMAIL = 'superadmin@sorsu.edu.ph';
 // No built-in default: a known default password would let anyone who has
@@ -15,7 +17,7 @@ const LAST = 'Admin';
 (async () => {
   const client = new Client({
     connectionString: process.env.DATABASE_URL,
-    ssl: { rejectUnauthorized: false },
+    ssl: true, // TLS with the server certificate verified
   });
   await client.connect();
 

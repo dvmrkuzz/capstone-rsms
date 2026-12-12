@@ -11,6 +11,7 @@ import {
   import * as bcrypt from 'bcrypt';
   import { User, UserRole } from '../../database/entities/user.entity';
   import { LoginDto, RegisterDto } from './dto';
+  import { blankToUndefined, withoutPasswordHash } from '../../common/utils/user-fields';
 
   export interface JwtPayload {
     sub: string;
@@ -44,7 +45,7 @@ import {
         where: { email: dto.email, isActive: true },
       });
 
-      if (!user || !user.passwordHash) {
+      if (!user?.passwordHash) {
         throw new UnauthorizedException('Invalid email or password');
       }
 
@@ -85,7 +86,7 @@ import {
         lastName: dto.lastName,
         email: dto.email,
         passwordHash,
-        studentId: dto.studentId?.trim() || undefined,
+        studentId: blankToUndefined(dto.studentId),
         role: UserRole.STUDENT,
       });
 
@@ -155,8 +156,7 @@ import {
         throw new NotFoundException('User not found');
       }
 
-      const { passwordHash: _, ...result } = user;
-      return result as Omit<User, 'passwordHash'>;
+      return withoutPasswordHash(user);
     }
 
     async validateUser(payload: JwtPayload): Promise<User> {
@@ -191,7 +191,7 @@ import {
 
     async verifyPin(userId: string, pin: string): Promise<{ valid: boolean }> {
       const user = await this.userRepository.findOne({ where: { id: userId } });
-      if (!user || !user.pinHash) {
+      if (!user?.pinHash) {
         throw new UnauthorizedException('No PIN set for this account');
       }
       const valid = await bcrypt.compare(pin, user.pinHash);

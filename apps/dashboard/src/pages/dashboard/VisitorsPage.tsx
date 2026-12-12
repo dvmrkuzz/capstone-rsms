@@ -55,10 +55,10 @@ export default function VisitorsPage() {
   })
 
   const checkin = useMutation({
-    mutationFn: (data: any) => api.post('/visitors/checkin', data),
+    mutationFn: (data: typeof form) => api.post('/visitors/checkin', data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['visitors-list'] })
-      queryClient.invalidateQueries({ queryKey: ['visitors-queue-today'] })
+      void queryClient.invalidateQueries({ queryKey: ['visitors-list'] })
+      void queryClient.invalidateQueries({ queryKey: ['visitors-queue-today'] })
       setShowCheckin(false)
       setForm({ visitorName: '', contactNumber: '', studentId: '', purpose: 'document_request', visitorType: 'student', notes: '' })
     },
@@ -67,8 +67,8 @@ export default function VisitorsPage() {
   const markServed = useMutation({
     mutationFn: (id: string) => api.patch(`/visitors/${id}/serve`, {}),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['visitors-list'] })
-      queryClient.invalidateQueries({ queryKey: ['visitors-queue-today'] })
+      void queryClient.invalidateQueries({ queryKey: ['visitors-list'] })
+      void queryClient.invalidateQueries({ queryKey: ['visitors-queue-today'] })
     },
   })
 

@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import { ServicesService } from './services.service';
 import { RequestStatus } from '../../database/entities/service-request.entity';
-import { UserRole } from '../../database/entities/user.entity';
+import { User, UserRole } from '../../database/entities/user.entity';
 import { AuditAction } from '../../database/entities/audit-log.entity';
 
 type RepoMock = Record<string, jest.Mock>;
@@ -15,13 +15,13 @@ function makeRepo(): RepoMock {
     findOne: jest.fn(),
     findAndCount: jest.fn(),
     create: jest.fn((v) => v),
-    save: jest.fn(async (v) => ({ id: 'new-id', ...v })),
-    update: jest.fn(async () => ({ affected: 1 })),
+    save: jest.fn((v) => Promise.resolve({ id: 'new-id', ...v })),
+    update: jest.fn(() => Promise.resolve({ affected: 1 })),
   };
 }
 
-const staff = { id: 'staff-1', role: UserRole.STAFF } as any;
-const student = { id: 'student-1', role: UserRole.STUDENT } as any;
+const staff = { id: 'staff-1', role: UserRole.STAFF } as User;
+const student = { id: 'student-1', role: UserRole.STUDENT } as User;
 
 describe('ServicesService (document requests)', () => {
   let requestRepo: RepoMock;
@@ -32,11 +32,11 @@ describe('ServicesService (document requests)', () => {
   beforeEach(() => {
     requestRepo = makeRepo();
     docTypeRepo = makeRepo();
-    audit = { log: jest.fn(async () => undefined) };
+    audit = { log: jest.fn(() => Promise.resolve(undefined)) };
     service = new ServicesService(
-      requestRepo as any,
-      docTypeRepo as any,
-      audit as any,
+      requestRepo as never,
+      docTypeRepo as never,
+      audit as never,
     );
   });
 
@@ -120,7 +120,7 @@ describe('ServicesService (document requests)', () => {
       for (const m of ['leftJoinAndSelect', 'where', 'orWhere', 'orderBy', 'skip', 'take']) {
         qb[m] = jest.fn(() => qb);
       }
-      qb.getManyAndCount = jest.fn(async () => [[], 0]);
+      qb.getManyAndCount = jest.fn(() => Promise.resolve([[], 0]));
       requestRepo.createQueryBuilder = jest.fn(() => qb);
       return qb;
     }

@@ -9,12 +9,12 @@ import { RequestStatus } from '../../database/entities/service-request.entity';
 
 function makeRepo() {
   return {
-    count: jest.fn(async () => 0),
+    count: jest.fn(() => Promise.resolve(0)),
     find: jest.fn(),
     findOne: jest.fn(),
     create: jest.fn((v) => v),
-    save: jest.fn(async (v) => v),
-    update: jest.fn(async () => ({ affected: 1 })),
+    save: jest.fn((v) => Promise.resolve(v)),
+    update: jest.fn(() => Promise.resolve({ affected: 1 })),
   };
 }
 
@@ -39,9 +39,9 @@ describe('VisitorsService (kiosk check-in and counter queue)', () => {
     requestRepo = makeRepo();
     docTypeRepo = makeRepo();
     service = new VisitorsService(
-      visitorRepo as any,
-      requestRepo as any,
-      docTypeRepo as any,
+      visitorRepo as never,
+      requestRepo as never,
+      docTypeRepo as never,
     );
   });
 
@@ -52,7 +52,7 @@ describe('VisitorsService (kiosk check-in and counter queue)', () => {
         visitorName: 'Juan Dela Cruz',
         purpose: VisitorPurpose.PICK_UP,
         visitorType: VisitorType.STUDENT,
-      } as any);
+      } as never);
       expect(result.queueNumber).toBe('Q-005');
     });
 
@@ -67,7 +67,7 @@ describe('VisitorsService (kiosk check-in and counter queue)', () => {
         pages: 3,
         requestPurpose: 'Employment Application',
         email: 'juan@example.com',
-      } as any);
+      } as never);
 
       expect(result.trackingNumber).toMatch(/^RSMS-\d{8}-\d{4}$/);
       const saved = requestRepo.save.mock.calls[0][0];
@@ -89,7 +89,7 @@ describe('VisitorsService (kiosk check-in and counter queue)', () => {
         purpose: VisitorPurpose.DOCUMENT_REQUEST,
         visitorType: VisitorType.STUDENT,
         documentTypeId: tor.id,
-      } as any);
+      } as never);
       expect(requestRepo.save).not.toHaveBeenCalled();
       expect(result.trackingNumber).toBeNull();
     });
@@ -100,7 +100,7 @@ describe('VisitorsService (kiosk check-in and counter queue)', () => {
         purpose: VisitorPurpose.PICK_UP,
         visitorType: VisitorType.STUDENT,
         trackingNumber: '  rsms-20261211-1234 ',
-      } as any);
+      } as never);
       expect(result.trackingNumber).toBe('RSMS-20261211-1234');
       expect(requestRepo.save).not.toHaveBeenCalled();
     });
@@ -109,7 +109,7 @@ describe('VisitorsService (kiosk check-in and counter queue)', () => {
       const result = await service.kioskCheckin({
         visitorName: 'Guest',
         purpose: VisitorPurpose.PICK_UP,
-      } as any);
+      } as never);
       expect(result.visitorType).toBe(VisitorType.NON_STUDENT);
     });
   });

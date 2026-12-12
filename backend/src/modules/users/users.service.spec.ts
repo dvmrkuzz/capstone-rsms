@@ -6,16 +6,16 @@ describe('UsersService (user account management)', () => {
   const config = { get: jest.fn(() => 4) };
   let repo: Record<string, jest.Mock>;
   let service: UsersService;
-  const admin = { id: 'admin-1', role: UserRole.ADMIN } as any;
+  const admin = { id: 'admin-1', role: UserRole.ADMIN } as never;
 
   beforeEach(() => {
     repo = {
       findOne: jest.fn(),
       create: jest.fn((v) => v),
-      save: jest.fn(async (v) => ({ id: 'user-2', isActive: true, ...v })),
-      update: jest.fn(async () => ({ affected: 1 })),
+      save: jest.fn((v) => Promise.resolve({ id: 'user-2', isActive: true, ...v })),
+      update: jest.fn(() => Promise.resolve({ affected: 1 })),
     };
-    service = new UsersService(repo as any, config as any);
+    service = new UsersService(repo as never, config as never);
   });
 
   it('creates a staff account with a hashed password that is never returned', async () => {

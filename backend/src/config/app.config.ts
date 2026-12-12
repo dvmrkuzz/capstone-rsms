@@ -1,3 +1,10 @@
+// Value of an environment variable, or the fallback when it is unset OR
+// empty (an empty string from an unset .env key must fall back too).
+function envOrDefault(name: string, fallback: string): string {
+  const value = process.env[name];
+  return value === undefined || value === '' ? fallback : value;
+}
+
 export default () => ({
   port: Number.parseInt(process.env.PORT ?? '3000', 10),
   nodeEnv: process.env.NODE_ENV ?? 'development',
@@ -28,12 +35,13 @@ export default () => ({
     // Placeholder values keep passport-google-oauth20's strategy constructor
     // from throwing on boot when OAuth hasn't been configured yet — the
     // Google login button simply won't work until real credentials are set.
-    // `||` (not `??`) on purpose: an empty string from an unset .env key
-    // should fall back too, not just a missing one.
-    clientId: process.env.GOOGLE_CLIENT_ID || 'not-configured',
-    clientSecret: process.env.GOOGLE_CLIENT_SECRET || 'not-configured',
-    callbackUrl: process.env.GOOGLE_CALLBACK_URL || 'http://localhost:3000/api/v1/auth/google/callback',
+    clientId: envOrDefault('GOOGLE_CLIENT_ID', 'not-configured'),
+    clientSecret: envOrDefault('GOOGLE_CLIENT_SECRET', 'not-configured'),
+    callbackUrl: envOrDefault(
+      'GOOGLE_CALLBACK_URL',
+      'http://localhost:3000/api/v1/auth/google/callback',
+    ),
   },
 
-  asksorsuUrl: process.env.ASKSORSU_URL || 'http://localhost:5175',
+  asksorsuUrl: envOrDefault('ASKSORSU_URL', 'http://localhost:5175'),
 });

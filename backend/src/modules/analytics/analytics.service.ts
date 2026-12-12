@@ -4,7 +4,11 @@ import { Repository, Between } from 'typeorm';
 import { ServiceRequest, RequestStatus } from '../../database/entities/service-request.entity';
 import { VisitorLog } from '../../database/entities/visitor-log.entity';
 import { DocumentType } from '../../database/entities/document-type.entity';
-import { User } from '../../database/entities/user.entity';
+import { User, UserRole } from '../../database/entities/user.entity';
+
+export type FullAnalytics = Awaited<
+  ReturnType<AnalyticsService['getFullAnalytics']>
+>;
 
 @Injectable()
 export class AnalyticsService {
@@ -72,21 +76,25 @@ export class AnalyticsService {
       relations: { documentType: true },
     });
 
-    const countMap: Record<string, { name: string; count: number; released: number }> = {};
+    const countMap = new Map<string, { name: string; count: number; released: number }>();
 
     for (const req of requests) {
-      if (!req.documentType) continue;
+      // The relation can be missing at runtime (e.g. a deleted document type).
+      const documentType = req.documentType as DocumentType | null | undefined;
+      if (!documentType) continue;
       const key = req.documentTypeId;
-      if (!countMap[key]) {
-        countMap[key] = { name: req.documentType.name, count: 0, released: 0 };
+      let entry = countMap.get(key);
+      if (!entry) {
+        entry = { name: documentType.name, count: 0, released: 0 };
+        countMap.set(key, entry);
       }
-      countMap[key].count++;
+      entry.count++;
       if (req.status === RequestStatus.RELEASED) {
-        countMap[key].released++;
+        entry.released++;
       }
     }
 
-    const sorted = Object.values(countMap).sort((a, b) => b.count - a.count);
+    const sorted = [...countMap.values()].sort((a, b) => b.count - a.count);
     return sorted;
   }
 
@@ -161,31 +169,33 @@ export class AnalyticsService {
       order: { requestedAt: 'ASC' },
     });
   
-    const monthMap: Record<string, { month: string; requests: number; released: number }> = {};
+    const monthMap = new Map<string, { month: string; requests: number; released: number }>();
   
     for (const req of requests) {
       const date = new Date(req.requestedAt);
       const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
       const label = date.toLocaleDateString('en-PH', { month: 'long', year: 'numeric' });
   
-      if (!monthMap[key]) {
-        monthMap[key] = { month: label, requests: 0, released: 0 };
+      let entry = monthMap.get(key);
+      if (!entry) {
+        entry = { month: label, requests: 0, released: 0 };
+        monthMap.set(key, entry);
       }
-      monthMap[key].requests++;
+      entry.requests++;
       if (req.status === RequestStatus.RELEASED) {
-        monthMap[key].released++;
+        entry.released++;
       }
     }
   
-    return Object.values(monthMap).slice(-6);
+    return [...monthMap.values()].slice(-6);
   }
 
   async getUserStats() {
     const total = await this.userRepository.count();
     const active = await this.userRepository.count({ where: { isActive: true } });
-    const students = await this.userRepository.count({ where: { role: 'student' as any } });
-    const staff = await this.userRepository.count({ where: { role: 'staff' as any } });
-    const admins = await this.userRepository.count({ where: { role: 'admin' as any } });
+    const students = await this.userRepository.count({ where: { role: UserRole.STUDENT } });
+    const staff = await this.userRepository.count({ where: { role: UserRole.STAFF } });
+    const admins = await this.userRepository.count({ where: { role: UserRole.ADMIN } });
 
     return { total, active, students, staff, admins };
   }

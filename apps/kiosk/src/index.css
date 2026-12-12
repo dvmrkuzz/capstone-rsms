@@ -1,10 +1,13 @@
+/* stylelint-disable-next-line import-notation -- Tailwind v4 needs the string form; url() skips its compiler */
 @import "tailwindcss";
+
 @media print {
   @page {
     /* Receipt width (80 mm thermal roll) is set by the printer's paper size.
        "size: 80mm auto" was not valid CSS, so browsers already ignored it. */
     margin: 0;
   }
+
   body {
     margin: 0;
     padding: 0;

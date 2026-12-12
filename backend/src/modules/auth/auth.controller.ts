@@ -26,7 +26,7 @@ import {
     @UseGuards(ThrottlerGuard)
     @Throttle({ default: { limit: 5, ttl: 60000, blockDuration: 60000 } })
     @HttpCode(HttpStatus.OK)
-    async login(@Body() dto: LoginDto) {
+    login(@Body() dto: LoginDto) {
       return this.authService.login(dto);
     }
 
@@ -34,19 +34,19 @@ import {
     @UseGuards(ThrottlerGuard)
     @Throttle({ default: { limit: 5, ttl: 60000 } })
     @HttpCode(HttpStatus.CREATED)
-    async register(@Body() dto: RegisterDto) {
+    register(@Body() dto: RegisterDto) {
       return this.authService.register(dto);
     }
 
     @Get('me')
     @UseGuards(JwtAuthGuard)
-    async getMe(@CurrentUser() user: User) {
+    getMe(@CurrentUser() user: User) {
       return this.authService.getMe(user.id);
     }
 
     @Get('has-pin')
     @UseGuards(JwtAuthGuard)
-    async hasPin(@CurrentUser() user: User) {
+    hasPin(@CurrentUser() user: User) {
       return this.authService.hasPin(user.id);
     }
 
@@ -54,7 +54,7 @@ import {
     @UseGuards(JwtAuthGuard, ThrottlerGuard)
     @Throttle({ default: { limit: 5, ttl: 60000 } })
     @HttpCode(HttpStatus.OK)
-    async setPin(@CurrentUser() user: User, @Body('pin') pin: string) {
+    setPin(@CurrentUser() user: User, @Body('pin') pin: string) {
       return this.authService.setPin(user.id, pin);
     }
 
@@ -63,7 +63,7 @@ import {
     @UseGuards(JwtAuthGuard, ThrottlerGuard)
     @Throttle({ default: { limit: 5, ttl: 60000 } })
     @HttpCode(HttpStatus.OK)
-    async verifyPin(@CurrentUser() user: User, @Body('pin') pin: string) {
+    verifyPin(@CurrentUser() user: User, @Body('pin') pin: string) {
       return this.authService.verifyPin(user.id, pin);
     }
 

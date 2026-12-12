@@ -83,13 +83,13 @@ export default function PinGate({ children }: { children: React.ReactNode }) {
               inputMode="numeric"
               value={pin}
               onChange={e => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
-              onKeyDown={e => e.key === 'Enter' && handleVerify()}
+              onKeyDown={e => { if (e.key === 'Enter') void handleVerify() }}
               placeholder="••••••"
               className="w-full text-center text-2xl tracking-[0.5em] px-3 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-red-800"
               ref={focusOnMount}
             />
             {error && <p className="text-xs text-red-600 mt-2">{error}</p>}
-                        <button onClick={handleVerify} disabled={busy}
+                        <button onClick={() => { void handleVerify() }} disabled={busy}
               className="w-full mt-4 py-2.5 rounded-lg text-white font-semibold text-sm disabled:opacity-50"
               style={{ background: '#7B1113' }}>
               {busy ? 'Checking...' : 'Unlock'}
@@ -123,12 +123,12 @@ export default function PinGate({ children }: { children: React.ReactNode }) {
               inputMode="numeric"
               value={confirmPin}
               onChange={e => setConfirmPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
-              onKeyDown={e => e.key === 'Enter' && handleCreate()}
+              onKeyDown={e => { if (e.key === 'Enter') void handleCreate() }}
               placeholder="Confirm PIN"
               className="w-full text-center text-xl tracking-[0.3em] px-3 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-red-800"
             />
             {error && <p className="text-xs text-red-600 mt-2">{error}</p>}
-            <button onClick={handleCreate} disabled={busy}
+            <button onClick={() => { void handleCreate() }} disabled={busy}
               className="w-full mt-4 py-2.5 rounded-lg text-white font-semibold text-sm disabled:opacity-50"
               style={{ background: '#7B1113' }}>
               {busy ? 'Saving...' : 'Set PIN'}

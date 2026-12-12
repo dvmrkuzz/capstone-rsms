@@ -1,6 +1,6 @@
 import {
   Entity, PrimaryGeneratedColumn, Column,
-  CreateDateColumn, ManyToOne, JoinColumn
+  ManyToOne, JoinColumn
 } from 'typeorm';
 import { User } from './user.entity';
 import { DocumentType } from './document-type.entity';

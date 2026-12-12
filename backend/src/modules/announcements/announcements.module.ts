@@ -11,4 +11,5 @@ import { AssistantModule } from '../assistant/assistant.module';
   providers: [AnnouncementsService],
   exports: [AnnouncementsService],
 })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class -- NestJS modules are configured by the @Module decorator, so the class body is empty by design
 export class AnnouncementsModule {}

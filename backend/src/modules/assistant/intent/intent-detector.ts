@@ -7,11 +7,19 @@ export interface DetectedIntent {
 
 const TRACKING_CODE_REGEX = /RSMS-\d{8}-\d{4}/i;
 
+// The phrase patterns run on the message with every run of whitespace
+// collapsed to one space (see normalizeSpaces), so they can use a literal
+// space instead of nested \s+ quantifiers, which risk catastrophic
+// backtracking (ReDoS).
 const TRACKING_PHRASE_REGEX =
-  /\b(where('?s| is)?\s+my\s+(document|request|dtr|tor|transcript)|track(ing)?\s+(my\s+)?(request|document)|status\s+of\s+my\s+request|nasaan\s+na\s+(ang\s+)?(request|dokumento))\b/i;
+  /\b(where(?:'s|s| is)? my (document|request|dtr|tor|transcript)|track(ing)? (my )?(request|document)|status of my request|nasaan na (ang )?(request|dokumento))\b/i;
 
 const DOCUMENT_REQUEST_REGEX =
-  /\b(how\s+(do|can)\s+i\s+(request|get|apply\s+for)|i\s+(want|need)\s+to\s+request|request\s+(?:(?:a|an|for)\s+)?(document|transcript|tor|copy|certificate|diploma|good\s+moral)|paano\s+mag[- ]?request)\b/i;
+  /\b(how (do|can) i (request|get|apply for)|i (want|need) to request|request (?:(?:a|an|for) )?(document|transcript|tor|copy|certificate|diploma|good moral)|paano mag[- ]?request)\b/i;
+
+function normalizeSpaces(text: string): string {
+  return text.replace(/\s+/g, ' ');
+}
 
 export function detectIntent(message: string): DetectedIntent {
   const trackingMatch = message.match(TRACKING_CODE_REGEX);
@@ -19,11 +27,13 @@ export function detectIntent(message: string): DetectedIntent {
     return { type: 'tracking', trackingNumber: trackingMatch[0].toUpperCase() };
   }
 
-  if (TRACKING_PHRASE_REGEX.test(message)) {
+  const text = normalizeSpaces(message);
+
+  if (TRACKING_PHRASE_REGEX.test(text)) {
     return { type: 'tracking' };
   }
 
-  if (DOCUMENT_REQUEST_REGEX.test(message)) {
+  if (DOCUMENT_REQUEST_REGEX.test(text)) {
     return { type: 'document_request' };
   }
 

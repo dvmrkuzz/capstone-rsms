@@ -34,10 +34,10 @@ import {
     entityId: string;
   
     @Column({ name: 'old_value', type: 'jsonb', nullable: true })
-    oldValue: Record<string, any>;
+    oldValue: Record<string, unknown>;
   
     @Column({ name: 'new_value', type: 'jsonb', nullable: true })
-    newValue: Record<string, any>;
+    newValue: Record<string, unknown>;
   
     @Column({ name: 'ip_address', nullable: true })
     ipAddress: string;

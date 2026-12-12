@@ -10,7 +10,7 @@ interface FAQ {
   id: string
   question: string
   answer: string
-  category: string
+  category: string | null
   sortOrder: number
   isActive: boolean
   createdAt: string
@@ -45,19 +45,20 @@ export default function FAQsPage() {
   })
 
   const create = useMutation({
-    mutationFn: (data: any) => api.post('/faqs', data),
+    mutationFn: (data: typeof form) => api.post('/faqs', data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['faqs-admin'] })
-      queryClient.invalidateQueries({ queryKey: ['faqs-stats'] })
-      queryClient.invalidateQueries({ queryKey: ['faq-categories'] })
+      void queryClient.invalidateQueries({ queryKey: ['faqs-admin'] })
+      void queryClient.invalidateQueries({ queryKey: ['faqs-stats'] })
+      void queryClient.invalidateQueries({ queryKey: ['faq-categories'] })
       resetForm()
     },
   })
 
   const update = useMutation({
-    mutationFn: ({ id, data }: any) => api.patch(`/faqs/${id}`, data),
+    mutationFn: ({ id, data }: { id: string; data: typeof form }) =>
+      api.patch(`/faqs/${id}`, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['faqs-admin'] })
+      void queryClient.invalidateQueries({ queryKey: ['faqs-admin'] })
       resetForm()
     },
   })
@@ -65,13 +66,14 @@ export default function FAQsPage() {
   const remove = useMutation({
     mutationFn: (id: string) => api.delete(`/faqs/${id}`),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['faqs-admin'] })
-      queryClient.invalidateQueries({ queryKey: ['faqs-stats'] })
+      void queryClient.invalidateQueries({ queryKey: ['faqs-admin'] })
+      void queryClient.invalidateQueries({ queryKey: ['faqs-stats'] })
     },
   })
 
   const toggleActive = useMutation({
-    mutationFn: ({ id, isActive }: any) => api.patch(`/faqs/${id}`, { isActive }),
+    mutationFn: ({ id, isActive }: { id: string; isActive: boolean }) =>
+      api.patch(`/faqs/${id}`, { isActive }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['faqs-admin'] }),
   })
 
