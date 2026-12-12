@@ -114,9 +114,9 @@ export default function AuditLogsPage() {
           <div className="px-5 py-3 border-t border-gray-100 flex items-center justify-between text-sm text-gray-500">
             <span>Page {page} of {data.totalPages} — {data.total} total entries</span>
             <div className="flex gap-2">
-              <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}
+              <button onClick={() => { setPage(p => Math.max(1, p - 1)) }} disabled={page === 1}
                 className="px-3 py-1 border rounded-lg disabled:opacity-40 hover:bg-gray-50">Previous</button>
-              <button onClick={() => setPage(p => Math.min(data.totalPages, p + 1))} disabled={page === data.totalPages}
+              <button onClick={() => { setPage(p => Math.min(data.totalPages, p + 1)) }} disabled={page === data.totalPages}
                 className="px-3 py-1 border rounded-lg disabled:opacity-40 hover:bg-gray-50">Next</button>
             </div>
           </div>

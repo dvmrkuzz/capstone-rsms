@@ -28,5 +28,5 @@ export const useNotificationStore = create<NotificationState>((set) => ({
     }, TOAST_LIFETIME_MS)
   },
 
-  dismiss: (id) => set(state => ({ toasts: state.toasts.filter(t => t.id !== id) })),
+  dismiss: (id) => { set(state => ({ toasts: state.toasts.filter(t => t.id !== id) })) },
 }))

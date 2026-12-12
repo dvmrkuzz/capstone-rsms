@@ -27,7 +27,7 @@ function ExpandableText({ text, limit = 300 }: { text: string; limit?: number })
       <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-line">{shown}</p>
       {isLong && (
         <button
-          onClick={() => setExpanded(!expanded)}
+          onClick={() => { setExpanded(!expanded) }}
           className="text-xs font-semibold mt-1 hover:underline"
           style={{ color: '#7B1113' }}
         >
@@ -93,7 +93,7 @@ export default function AnnouncementsPage() {
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
         <input
           value={search}
-          onChange={e => setSearch(e.target.value)}
+          onChange={e => { setSearch(e.target.value) }}
           placeholder="Search announcements..."
           className="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-800"
         />

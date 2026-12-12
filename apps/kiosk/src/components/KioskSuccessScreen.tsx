@@ -15,7 +15,7 @@ export default function KioskSuccessScreen({
   const dateStr = now.toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' })
   const timeStr = now.toLocaleTimeString('en-PH', { hour: '2-digit', minute: '2-digit' })
 
-  const handlePrint = () => window.print()
+  const handlePrint = () => { window.print() }
 
   return (
     <>

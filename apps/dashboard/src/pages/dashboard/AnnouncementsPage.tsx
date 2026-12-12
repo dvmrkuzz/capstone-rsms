@@ -96,7 +96,7 @@ export default function AnnouncementsPage() {
     }
     files.forEach(file => {
       const reader = new FileReader()
-      reader.onload = () => setForm(f => ({ ...f, imageBase64List: [...f.imageBase64List, reader.result as string] }))
+      reader.onload = () => { setForm(f => ({ ...f, imageBase64List: [...f.imageBase64List, reader.result as string] })) }
       reader.readAsDataURL(file)
     })
     e.target.value = ''
@@ -170,12 +170,12 @@ export default function AnnouncementsPage() {
                   </div>
                 </div>
                 <div className="flex items-center gap-3 shrink-0">
-                  <button onClick={() => openEdit(a)}
+                  <button onClick={() => { openEdit(a) }}
                     className="flex items-center gap-1 text-gray-400 hover:text-blue-600 text-xs">
                     <Pencil className="w-4 h-4" /> Edit
                   </button>
                   {a.isActive && (
-                    <button onClick={() => deactivate.mutate(a.id)}
+                    <button onClick={() => { deactivate.mutate(a.id) }}
                       className="flex items-center gap-1 text-gray-400 hover:text-amber-600 text-xs">
                       <BellOff className="w-4 h-4" /> Deactivate
                     </button>
@@ -200,13 +200,13 @@ export default function AnnouncementsPage() {
             <div className="space-y-4">
               <div>
                 <label htmlFor="announcements-title" className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>Title</label>
-                <input id="announcements-title" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })}
+                <input id="announcements-title" value={form.title} onChange={e => { setForm({ ...form, title: e.target.value }) }}
                   className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-800"
                   placeholder="Announcement title" />
               </div>
               <div>
                 <label htmlFor="announcements-content" className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>Content</label>
-                <textarea id="announcements-content" value={form.content} onChange={e => setForm({ ...form, content: e.target.value })}
+                <textarea id="announcements-content" value={form.content} onChange={e => { setForm({ ...form, content: e.target.value }) }}
                   rows={4}
                   className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-800 resize-none"
                   placeholder="Announcement content..." />
@@ -214,7 +214,7 @@ export default function AnnouncementsPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label htmlFor="announcements-target-audience" className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>Target Audience</label>
-                  <select id="announcements-target-audience" value={form.target} onChange={e => setForm({ ...form, target: e.target.value })}
+                  <select id="announcements-target-audience" value={form.target} onChange={e => { setForm({ ...form, target: e.target.value }) }}
                     className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-800">
                     <option value="all">All</option>
                     <option value="students">Students</option>
@@ -224,7 +224,7 @@ export default function AnnouncementsPage() {
                 </div>
                 <div>
                   <label htmlFor="announcements-expires-at" className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>Expires At (optional)</label>
-                  <input id="announcements-expires-at" type="date" value={form.expiresAt} onChange={e => setForm({ ...form, expiresAt: e.target.value })}
+                  <input id="announcements-expires-at" type="date" value={form.expiresAt} onChange={e => { setForm({ ...form, expiresAt: e.target.value }) }}
                     className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-800" />
                 </div>
               </div>
@@ -239,7 +239,7 @@ export default function AnnouncementsPage() {
                     {form.imageBase64List.map((img, i) => (
                       <div key={i} className="relative">
                         <img src={img} alt={`Preview ${i + 1}`} className="h-24 rounded-lg border border-gray-200" />
-                        <button type="button" onClick={() => removeImage(i)}
+                        <button type="button" onClick={() => { removeImage(i) }}
                           className="absolute top-1 right-1 bg-white/90 rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold text-red-700 shadow">×</button>
                       </div>
                     ))}

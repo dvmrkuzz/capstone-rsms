@@ -99,13 +99,13 @@ export default function DocumentRequestPage() {
 
   useEffect(() => {
     api.get('/document-types')
-      .then(r => setDocTypes(r.data))
+      .then(r => { setDocTypes(r.data) })
       .catch(() => {
         api.get('/visitors/document-types')
-          .then(r => setDocTypes(r.data))
-          .catch(() => setError('Failed to load document types.'))
+          .then(r => { setDocTypes(r.data) })
+          .catch(() => { setError('Failed to load document types.') })
       })
-      .finally(() => setLoadingDocTypes(false))
+      .finally(() => { setLoadingDocTypes(false) })
   }, [])
 
   const handleSelectDoc = (doc: DocType) => {
@@ -365,7 +365,7 @@ export default function DocumentRequestPage() {
                 {docTypes.map(doc => {
                   const Icon = DOC_ICONS[doc.name] ?? FileText
                   return (
-                    <button key={doc.id} onClick={() => handleSelectDoc(doc)}
+                    <button key={doc.id} onClick={() => { handleSelectDoc(doc) }}
                       className="bg-white rounded-2xl p-6 text-left shadow-sm border-2 border-transparent transition-all active:scale-95 hover:border-red-800 hover:shadow-md">
                       <div className="w-14 h-14 rounded-xl flex items-center justify-center mb-3"
                         style={{ background: '#F5EDED' }}>
@@ -435,7 +435,7 @@ export default function DocumentRequestPage() {
                 <input id="documentrequest-email-address"
                   type="email"
                   value={requestDetails.email}
-                  onChange={e => setRequestDetails(d => ({ ...d, email: e.target.value }))}
+                  onChange={e => { setRequestDetails(d => ({ ...d, email: e.target.value })) }}
                   className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl text-base focus:outline-none focus:border-red-800 transition"
                   placeholder="your.email@gmail.com"
                 />
@@ -450,7 +450,7 @@ export default function DocumentRequestPage() {
                 </p>
                 <div className="flex items-center gap-4">
                   <button
-                    onClick={() => setRequestDetails(d => ({ ...d, copies: Math.max(1, d.copies - 1) }))}
+                    onClick={() => { setRequestDetails(d => ({ ...d, copies: Math.max(1, d.copies - 1) })) }}
                     className="w-14 h-14 rounded-xl text-2xl font-black border-2 border-gray-200 hover:border-red-800 transition"
                     style={{ color: '#7B1113' }}
                   >−</button>
@@ -458,7 +458,7 @@ export default function DocumentRequestPage() {
                     {requestDetails.copies}
                   </span>
                   <button
-                    onClick={() => setRequestDetails(d => ({ ...d, copies: Math.min(10, d.copies + 1) }))}
+                    onClick={() => { setRequestDetails(d => ({ ...d, copies: Math.min(10, d.copies + 1) })) }}
                     className="w-14 h-14 rounded-xl text-2xl font-black border-2 border-gray-200 hover:border-red-800 transition"
                     style={{ color: '#7B1113' }}
                   >+</button>
@@ -473,13 +473,13 @@ export default function DocumentRequestPage() {
                   </p>
                   <div className="flex items-center gap-4">
                     <button
-                      onClick={() => setPages(p => Math.max(1, p - 1))}
+                      onClick={() => { setPages(p => Math.max(1, p - 1)) }}
                       className="w-14 h-14 rounded-xl text-2xl font-black border-2 border-gray-200 hover:border-red-800 transition"
                       style={{ color: '#7B1113' }}
                     >−</button>
                     <span className="text-4xl font-black text-gray-800 w-16 text-center">{pages}</span>
                     <button
-                      onClick={() => setPages(p => Math.min(100, p + 1))}
+                      onClick={() => { setPages(p => Math.min(100, p + 1)) }}
                       className="w-14 h-14 rounded-xl text-2xl font-black border-2 border-gray-200 hover:border-red-800 transition"
                       style={{ color: '#7B1113' }}
                     >+</button>
@@ -499,7 +499,7 @@ export default function DocumentRequestPage() {
                   </p>
                   <div className="grid grid-cols-2 gap-2">
                     <button
-                      onClick={() => setIsExpress(false)}
+                      onClick={() => { setIsExpress(false) }}
                       className="px-3 py-3 rounded-xl text-sm font-medium text-left transition border-2"
                       style={!isExpress
                         ? { background: '#7B1113', color: 'white', borderColor: '#7B1113' }
@@ -512,7 +512,7 @@ export default function DocumentRequestPage() {
                       </span>
                     </button>
                     <button
-                      onClick={() => setIsExpress(true)}
+                      onClick={() => { setIsExpress(true) }}
                       className="px-3 py-3 rounded-xl text-sm font-medium text-left transition border-2"
                       style={isExpress
                         ? { background: '#7B1113', color: 'white', borderColor: '#7B1113' }
@@ -576,7 +576,7 @@ export default function DocumentRequestPage() {
                     'Personal Copy',
                   ].map(p => (
                     <button key={p}
-                      onClick={() => setRequestDetails(d => ({ ...d, purpose: p }))}
+                      onClick={() => { setRequestDetails(d => ({ ...d, purpose: p })) }}
                       className="px-3 py-2.5 rounded-xl text-sm font-medium text-left transition border-2"
                       style={requestDetails.purpose === p
                         ? { background: '#7B1113', color: 'white', borderColor: '#7B1113' }
@@ -589,7 +589,7 @@ export default function DocumentRequestPage() {
                 </div>
                 <input
                   value={requestDetails.purpose}
-                  onChange={e => setRequestDetails(d => ({ ...d, purpose: e.target.value }))}
+                  onChange={e => { setRequestDetails(d => ({ ...d, purpose: e.target.value })) }}
                   className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:border-red-800 transition"
                   placeholder="Or type your purpose here..."
                 />

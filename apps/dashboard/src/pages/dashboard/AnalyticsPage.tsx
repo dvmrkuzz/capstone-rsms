@@ -178,7 +178,7 @@ export default function AnalyticsPage() {
         action={
           isAdmin && (
             <button
-              onClick={() => generateReport.mutate()}
+              onClick={() => { generateReport.mutate() }}
               disabled={generateReport.isPending}
               className="flex items-center gap-2 px-4 py-2.5 bg-white rounded-lg text-sm font-semibold shadow-sm hover:bg-gray-50 transition"
               style={{ color: '#7B1113' }}
@@ -336,7 +336,7 @@ export default function AnalyticsPage() {
               </div>
             </div>
             <button
-              onClick={() => window.print()}
+              onClick={() => { window.print() }}
               className="no-print flex items-center gap-2 bg-white/15 hover:bg-white/25 text-white rounded-lg px-3 py-1.5 text-xs font-semibold transition"
             >
               <Printer className="w-4 h-4" />

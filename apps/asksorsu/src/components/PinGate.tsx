@@ -21,8 +21,8 @@ export default function PinGate({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (unlocked) return
     api.get('/auth/has-pin')
-      .then(r => setHasPin(r.data.hasPin))
-      .catch(() => setHasPin(false))
+      .then(r => { setHasPin(r.data.hasPin) })
+      .catch(() => { setHasPin(false) })
   }, [unlocked])
 
   const unlock = () => {
@@ -82,7 +82,7 @@ export default function PinGate({ children }: { children: React.ReactNode }) {
               type="password"
               inputMode="numeric"
               value={pin}
-              onChange={e => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              onChange={e => { setPin(e.target.value.replace(/\D/g, '').slice(0, 6)) }}
               onKeyDown={e => { if (e.key === 'Enter') void handleVerify() }}
               placeholder="••••••"
               className="w-full text-center text-2xl tracking-[0.5em] px-3 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-red-800"
@@ -113,7 +113,7 @@ export default function PinGate({ children }: { children: React.ReactNode }) {
               type="password"
               inputMode="numeric"
               value={pin}
-              onChange={e => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              onChange={e => { setPin(e.target.value.replace(/\D/g, '').slice(0, 6)) }}
               placeholder="New 6-digit PIN"
               className="w-full text-center text-xl tracking-[0.3em] px-3 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-red-800 mb-3"
               ref={focusOnMount}
@@ -122,7 +122,7 @@ export default function PinGate({ children }: { children: React.ReactNode }) {
               type="password"
               inputMode="numeric"
               value={confirmPin}
-              onChange={e => setConfirmPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              onChange={e => { setConfirmPin(e.target.value.replace(/\D/g, '').slice(0, 6)) }}
               onKeyDown={e => { if (e.key === 'Enter') void handleCreate() }}
               placeholder="Confirm PIN"
               className="w-full text-center text-xl tracking-[0.3em] px-3 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-red-800"

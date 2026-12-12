@@ -147,7 +147,7 @@ export default function FAQsPage() {
       <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4">
         <input
           value={search}
-          onChange={e => setSearch(e.target.value)}
+          onChange={e => { setSearch(e.target.value) }}
           placeholder="Search FAQs..."
           className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-800"
         />
@@ -169,7 +169,7 @@ export default function FAQsPage() {
               }`}>
               <div className="px-5 py-4 flex items-start justify-between gap-4">
                 <button
-                  onClick={() => setExpandedId(expandedId === faq.id ? null : faq.id)}
+                  onClick={() => { setExpandedId(expandedId === faq.id ? null : faq.id) }}
                   className="flex-1 text-left"
                 >
                   <div className="flex items-center gap-2 mb-1">
@@ -190,7 +190,7 @@ export default function FAQsPage() {
 
                 <div className="flex items-center gap-2 shrink-0">
                   <button
-                    onClick={() => toggleActive.mutate({ id: faq.id, isActive: !faq.isActive })}
+                    onClick={() => { toggleActive.mutate({ id: faq.id, isActive: !faq.isActive }) }}
                     className={`text-xs font-medium px-2.5 py-1 rounded-full transition ${
                       faq.isActive
                         ? 'bg-green-100 text-green-700 hover:bg-green-200'
@@ -199,17 +199,17 @@ export default function FAQsPage() {
                   >
                     {faq.isActive ? 'Active' : 'Inactive'}
                   </button>
-                  <button onClick={() => handleEdit(faq)}
+                  <button onClick={() => { handleEdit(faq) }}
                     className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-600">
                     <Pencil className="w-4 h-4" />
                   </button>
                   {user?.role === 'admin' && (
-                    <button onClick={() => handleDelete(faq.id)}
+                    <button onClick={() => { handleDelete(faq.id) }}
                       className="p-1.5 rounded-lg hover:bg-red-50 text-gray-400 hover:text-red-500">
                       <Trash2 className="w-4 h-4" />
                     </button>
                   )}
-                  <button onClick={() => setExpandedId(expandedId === faq.id ? null : faq.id)}
+                  <button onClick={() => { setExpandedId(expandedId === faq.id ? null : faq.id) }}
                     className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400">
                     {expandedId === faq.id
                       ? <ChevronUp className="w-4 h-4" />
@@ -245,7 +245,7 @@ export default function FAQsPage() {
                 </label>
                 <textarea id="faqs-question"
                   value={form.question}
-                  onChange={e => setForm({ ...form, question: e.target.value })}
+                  onChange={e => { setForm({ ...form, question: e.target.value }) }}
                   rows={2}
                   className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-800 resize-none"
                   placeholder="Enter the question..."
@@ -257,7 +257,7 @@ export default function FAQsPage() {
                 </label>
                 <textarea id="faqs-answer"
                   value={form.answer}
-                  onChange={e => setForm({ ...form, answer: e.target.value })}
+                  onChange={e => { setForm({ ...form, answer: e.target.value }) }}
                   rows={5}
                   className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-800 resize-none"
                   placeholder="Enter the answer..."
@@ -270,7 +270,7 @@ export default function FAQsPage() {
                   </label>
                   <input id="faqs-category"
                     value={form.category}
-                    onChange={e => setForm({ ...form, category: e.target.value })}
+                    onChange={e => { setForm({ ...form, category: e.target.value }) }}
                     list="categories"
                     className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-800"
                     placeholder="e.g. Documents"
@@ -288,7 +288,7 @@ export default function FAQsPage() {
                   <input id="faqs-sort-order"
                     type="number"
                     value={form.sortOrder}
-                    onChange={e => setForm({ ...form, sortOrder: Number.parseInt(e.target.value) || 0 })}
+                    onChange={e => { setForm({ ...form, sortOrder: Number.parseInt(e.target.value) || 0 }) }}
                     className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-800"
                     placeholder="0"
                   />
