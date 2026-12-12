@@ -118,7 +118,7 @@ export default function CounterPage() {
             )}
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <button
-                onClick={() => markServed.mutate(nowServing.id)}
+                onClick={() => { markServed.mutate(nowServing.id) }}
                 disabled={markServed.isPending || skipVisitor.isPending}
                 className="inline-flex items-center gap-2 px-10 py-4 rounded-xl text-white text-lg font-bold disabled:opacity-50 transition hover:opacity-90"
                 style={{ background: '#7B1113' }}
@@ -127,7 +127,7 @@ export default function CounterPage() {
                 {markServed.isPending ? 'Saving...' : 'Done — Call Next'}
               </button>
               <button
-                onClick={() => skipVisitor.mutate(nowServing.id)}
+                onClick={() => { skipVisitor.mutate(nowServing.id) }}
                 disabled={markServed.isPending || skipVisitor.isPending}
                 title="The number was called but the visitor is not present"
                 className="inline-flex items-center gap-2 px-6 py-4 rounded-xl border-2 border-gray-200 text-gray-600 text-base font-bold disabled:opacity-50 transition hover:bg-gray-50"
@@ -194,7 +194,7 @@ export default function CounterPage() {
                   )}
                 </div>
                 <button
-                  onClick={() => recallVisitor.mutate(v.id)}
+                  onClick={() => { recallVisitor.mutate(v.id) }}
                   disabled={recallVisitor.isPending || v.recallCount >= 1}
                   title={
                     v.recallCount >= 1

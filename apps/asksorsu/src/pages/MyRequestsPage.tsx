@@ -49,9 +49,9 @@ export default function MyRequestsPage() {
       return
     }
     api.get('/service-requests/my-requests', { params: { limit: 50 } })
-      .then(r => setRequests(r.data.data ?? []))
-      .catch(() => setError('Could not load your requests. Please try again.'))
-      .finally(() => setLoading(false))
+      .then(r => { setRequests(r.data.data ?? []) })
+      .catch(() => { setError('Could not load your requests. Please try again.') })
+      .finally(() => { setLoading(false) })
   }, [isAuthenticated, navigate])
 
   return (

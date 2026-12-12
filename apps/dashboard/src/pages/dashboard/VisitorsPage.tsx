@@ -80,7 +80,7 @@ export default function VisitorsPage() {
         subtitle="Today's queue — auto-refreshes every 5 seconds"
         action={
           <button
-            onClick={() => setShowCheckin(true)}
+            onClick={() => { setShowCheckin(true) }}
             className="flex items-center gap-2 px-4 py-2.5 bg-white rounded-lg text-sm font-semibold hover:bg-red-50 transition"
             style={{ color: '#7B1113' }}
           >
@@ -205,7 +205,7 @@ export default function VisitorsPage() {
                     <td className="px-4 py-3">
                       {v.queueStatus === 'waiting' && (
                         <button
-                          onClick={() => markServed.mutate(v.id)}
+                          onClick={() => { markServed.mutate(v.id) }}
                           disabled={markServed.isPending}
                           className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg text-white disabled:opacity-50 transition"
                           style={{ background: '#7B1113' }}
@@ -234,7 +234,7 @@ export default function VisitorsPage() {
                 <label htmlFor="visitors-full-name" className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>Full Name *</label>
                 <input id="visitors-full-name"
                   value={form.visitorName}
-                  onChange={e => setForm({ ...form, visitorName: e.target.value })}
+                  onChange={e => { setForm({ ...form, visitorName: e.target.value }) }}
                   className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-800"
                   placeholder="Visitor's full name"
                 />
@@ -243,7 +243,7 @@ export default function VisitorsPage() {
                 <label htmlFor="visitors-visitor-type" className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>Visitor Type *</label>
                 <select id="visitors-visitor-type"
                   value={form.visitorType}
-                  onChange={e => setForm({ ...form, visitorType: e.target.value })}
+                  onChange={e => { setForm({ ...form, visitorType: e.target.value }) }}
                   className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-800"
                 >
                   {VISITOR_TYPE_OPTIONS.map(t => (
@@ -256,7 +256,7 @@ export default function VisitorsPage() {
                   <label htmlFor="visitors-contact" className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>Contact</label>
                   <input id="visitors-contact"
                     value={form.contactNumber}
-                    onChange={e => setForm({ ...form, contactNumber: e.target.value })}
+                    onChange={e => { setForm({ ...form, contactNumber: e.target.value }) }}
                     className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-800"
                     placeholder="09xx..."
                   />
@@ -265,7 +265,7 @@ export default function VisitorsPage() {
                   <label htmlFor="visitors-student-id" className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>Student ID</label>
                   <input id="visitors-student-id"
                     value={form.studentId}
-                    onChange={e => setForm({ ...form, studentId: e.target.value })}
+                    onChange={e => { setForm({ ...form, studentId: e.target.value }) }}
                     className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-800"
                     placeholder="Optional"
                   />
@@ -275,7 +275,7 @@ export default function VisitorsPage() {
                 <label htmlFor="visitors-purpose" className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>Purpose *</label>
                 <select id="visitors-purpose"
                   value={form.purpose}
-                  onChange={e => setForm({ ...form, purpose: e.target.value })}
+                  onChange={e => { setForm({ ...form, purpose: e.target.value }) }}
                   className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-800"
                 >
                   {PURPOSE_OPTIONS.map(p => (
@@ -287,7 +287,7 @@ export default function VisitorsPage() {
                 <label htmlFor="visitors-notes" className="block text-sm font-semibold mb-1.5" style={{ color: '#7B1113' }}>Notes</label>
                 <input id="visitors-notes"
                   value={form.notes}
-                  onChange={e => setForm({ ...form, notes: e.target.value })}
+                  onChange={e => { setForm({ ...form, notes: e.target.value }) }}
                   className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-800"
                   placeholder="Optional"
                 />
@@ -295,13 +295,13 @@ export default function VisitorsPage() {
             </div>
             <div className="flex gap-3 mt-6">
               <button
-                onClick={() => setShowCheckin(false)}
+                onClick={() => { setShowCheckin(false) }}
                 className="flex-1 px-4 py-2.5 border border-gray-200 rounded-lg text-sm hover:bg-gray-50"
               >
                 Cancel
               </button>
               <button
-                onClick={() => checkin.mutate(form)}
+                onClick={() => { checkin.mutate(form) }}
                 disabled={!form.visitorName || checkin.isPending}
                 className="flex-1 px-4 py-2.5 text-white rounded-lg text-sm disabled:opacity-50"
                 style={{ background: '#7B1113' }}

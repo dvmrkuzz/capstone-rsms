@@ -15,7 +15,7 @@ function ExpandableText({ text, limit = 300 }: { text: string; limit?: number })
       <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-line">{shown}</p>
       {isLong && (
         <button
-          onClick={() => setExpanded(!expanded)}
+          onClick={() => { setExpanded(!expanded) }}
           className="text-xs font-semibold mt-1 hover:underline"
           style={{ color: '#7B1113' }}
         >

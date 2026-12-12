@@ -61,7 +61,7 @@ export default function UsersPage() {
         action={
           currentUser?.role === 'admin' && (
             <button
-              onClick={() => setShowCreate(true)}
+              onClick={() => { setShowCreate(true) }}
               className="flex items-center gap-2 px-4 py-2.5 bg-white rounded-lg text-sm font-semibold hover:bg-red-50 transition"
               style={{ color: '#7B1113' }}
             >
@@ -77,7 +77,7 @@ export default function UsersPage() {
         {(['', 'admin', 'staff', 'student'] as const).map(role => (
           <button
             key={role}
-            onClick={() => setRoleFilter(role as UserRole | '')}
+            onClick={() => { setRoleFilter(role as UserRole | '') }}
             className="px-4 py-1.5 rounded-full text-sm font-medium transition"
             style={roleFilter === role
               ? { background: '#7B1113', color: 'white' }
@@ -126,12 +126,12 @@ export default function UsersPage() {
                   {currentUser?.role === 'admin' && u.id !== currentUser.id && (
                     <div className="flex gap-2">
                       {u.isActive ? (
-                        <button onClick={() => deactivate.mutate(u.id)}
+                        <button onClick={() => { deactivate.mutate(u.id) }}
                           className="flex items-center gap-1 text-red-500 hover:text-red-700 text-xs font-medium">
                           <UserX className="w-3 h-3" /> Deactivate
                         </button>
                       ) : (
-                        <button onClick={() => reactivate.mutate(u.id)}
+                        <button onClick={() => { reactivate.mutate(u.id) }}
                           className="flex items-center gap-1 text-green-600 hover:text-green-800 text-xs font-medium">
                           <UserCheck className="w-3 h-3" /> Reactivate
                         </button>
@@ -158,29 +158,29 @@ export default function UsersPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label htmlFor="users-first-name" className="block text-xs font-semibold mb-1" style={{ color: '#7B1113' }}>First Name</label>
-                  <input id="users-first-name" value={form.firstName} onChange={e => setForm({ ...form, firstName: e.target.value })}
+                  <input id="users-first-name" value={form.firstName} onChange={e => { setForm({ ...form, firstName: e.target.value }) }}
                     className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-800" />
                 </div>
                 <div>
                   <label htmlFor="users-last-name" className="block text-xs font-semibold mb-1" style={{ color: '#7B1113' }}>Last Name</label>
-                  <input id="users-last-name" value={form.lastName} onChange={e => setForm({ ...form, lastName: e.target.value })}
+                  <input id="users-last-name" value={form.lastName} onChange={e => { setForm({ ...form, lastName: e.target.value }) }}
                     className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-800" />
                 </div>
               </div>
               <div>
                 <label htmlFor="users-email" className="block text-xs font-semibold mb-1" style={{ color: '#7B1113' }}>Email</label>
-                <input id="users-email" type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })}
+                <input id="users-email" type="email" value={form.email} onChange={e => { setForm({ ...form, email: e.target.value }) }}
                   className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-800" />
               </div>
               <div>
                 <label htmlFor="users-password" className="block text-xs font-semibold mb-1" style={{ color: '#7B1113' }}>Password</label>
-                <input id="users-password" type="password" value={form.password} onChange={e => setForm({ ...form, password: e.target.value })}
+                <input id="users-password" type="password" value={form.password} onChange={e => { setForm({ ...form, password: e.target.value }) }}
                   className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-800" />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label htmlFor="users-role" className="block text-xs font-semibold mb-1" style={{ color: '#7B1113' }}>Role</label>
-                  <select id="users-role" value={form.role} onChange={e => setForm({ ...form, role: e.target.value as UserRole })}
+                  <select id="users-role" value={form.role} onChange={e => { setForm({ ...form, role: e.target.value as UserRole }) }}
                     className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-800">
                     <option value="staff">Staff</option>
                     <option value="admin">Admin</option>
@@ -189,7 +189,7 @@ export default function UsersPage() {
                 </div>
                 <div>
                   <label htmlFor="users-student-id" className="block text-xs font-semibold mb-1" style={{ color: '#7B1113' }}>Student ID</label>
-                  <input id="users-student-id" value={form.studentId} onChange={e => setForm({ ...form, studentId: e.target.value })}
+                  <input id="users-student-id" value={form.studentId} onChange={e => { setForm({ ...form, studentId: e.target.value }) }}
                     className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-800"
                     placeholder="Optional" />
                 </div>
@@ -198,7 +198,7 @@ export default function UsersPage() {
             <div className="flex gap-3 mt-6">
               <button onClick={() => { setShowCreate(false); setFormError('') }}
                 className="flex-1 px-4 py-2.5 border border-gray-200 rounded-lg text-sm hover:bg-gray-50">Cancel</button>
-              <button onClick={() => createUser.mutate(form)}
+              <button onClick={() => { createUser.mutate(form) }}
                 disabled={!form.firstName || !form.email || !form.password || createUser.isPending}
                 className="flex-1 px-4 py-2.5 text-white rounded-lg text-sm disabled:opacity-50"
                 style={{ background: '#7B1113' }}>

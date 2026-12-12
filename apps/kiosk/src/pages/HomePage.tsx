@@ -32,8 +32,8 @@ export default function HomePage() {
   const [error, setError] = useState('')
 
   useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 1000)
-    return () => clearInterval(timer)
+    const timer = setInterval(() => { setNow(new Date()) }, 1000)
+    return () => { clearInterval(timer) }
   }, [])
 
   const formattedDate = now.toLocaleDateString('en-PH', {
@@ -129,7 +129,7 @@ export default function HomePage() {
                   </label>
                   <input id="home-first-name"
                     value={details.firstName}
-                    onChange={e => setDetails({ ...details, firstName: e.target.value })}
+                    onChange={e => { setDetails({ ...details, firstName: e.target.value }) }}
                     className="w-full px-4 py-3.5 border-2 border-gray-200 rounded-xl text-base focus:outline-none focus:border-red-800 transition"
                     placeholder="Juan"
                     ref={focusOnMount}
@@ -141,7 +141,7 @@ export default function HomePage() {
                   </label>
                   <input id="home-last-name"
                     value={details.lastName}
-                    onChange={e => setDetails({ ...details, lastName: e.target.value })}
+                    onChange={e => { setDetails({ ...details, lastName: e.target.value }) }}
                     className="w-full px-4 py-3.5 border-2 border-gray-200 rounded-xl text-base focus:outline-none focus:border-red-800 transition"
                     placeholder="Dela Cruz"
                   />
@@ -155,7 +155,7 @@ export default function HomePage() {
                   </label>
               <input id="home-contact-number"
                     value={details.contactNumber}
-                    onChange={e => setDetails({ ...details, contactNumber: e.target.value.replace(/\D/g, '').slice(0, 11) })}
+                    onChange={e => { setDetails({ ...details, contactNumber: e.target.value.replace(/\D/g, '').slice(0, 11) }) }}
                     className="w-full px-4 py-3.5 border-2 border-gray-200 rounded-xl text-base focus:outline-none focus:border-red-800 transition"
                     placeholder="09171234567"
                     inputMode="numeric"
@@ -167,7 +167,7 @@ export default function HomePage() {
                   </label>
                   <input id="home-id-number"
                     value={details.idNumber}
-                    onChange={e => setDetails({ ...details, idNumber: e.target.value })}
+                    onChange={e => { setDetails({ ...details, idNumber: e.target.value }) }}
                     className="w-full px-4 py-3.5 border-2 border-gray-200 rounded-xl text-base focus:outline-none focus:border-red-800 transition"
                     placeholder="Student ID"
                   />
@@ -185,7 +185,7 @@ export default function HomePage() {
                       <button
                         key={t.value}
                         type="button"
-                        onClick={() => setDetails({ ...details, visitorType: t.value })}
+                        onClick={() => { setDetails({ ...details, visitorType: t.value }) }}
                         className="px-3 py-3 rounded-xl border-2 text-center transition active:scale-95"
                         style={{
                           borderColor: selected ? '#7B1113' : '#E5E7EB',
@@ -229,7 +229,7 @@ export default function HomePage() {
 
             <div className="grid grid-cols-2 gap-8">
               <button
-                onClick={() => handlePurpose('document-request')}
+                onClick={() => { handlePurpose('document-request') }}
                 className="bg-white rounded-3xl p-10 text-center shadow-2xl transition-all active:scale-95 hover:scale-105"
               >
                 <div className="w-24 h-24 rounded-2xl flex items-center justify-center mx-auto mb-5"
@@ -244,7 +244,7 @@ export default function HomePage() {
               </button>
 
               <button
-                onClick={() => handlePurpose('pickup')}
+                onClick={() => { handlePurpose('pickup') }}
                 className="rounded-3xl p-10 text-center shadow-2xl transition-all active:scale-95 hover:scale-105 border-2"
                 style={{ background: 'rgba(255,255,255,0.12)', borderColor: 'rgba(240,208,128,0.6)' }}
               >
@@ -262,7 +262,7 @@ export default function HomePage() {
 
             <div className="text-center">
               <button
-                onClick={() => setStep('details')}
+                onClick={() => { setStep('details') }}
                 className="text-white/50 hover:text-white text-sm underline transition"
               >
                 ← Go back and edit details

@@ -128,7 +128,7 @@ export default function ChatWidget() {
             {faqs.slice(0, 6).map((faq) => (
               <button
                 key={faq.id}
-                onClick={() => handleQuickReply(faq.question)}
+                onClick={() => { handleQuickReply(faq.question) }}
                 disabled={isSending}
                 className="shrink-0 text-left text-xs px-3 py-2 rounded-xl border border-gray-100 bg-gray-50 hover:bg-red-50 hover:border-red-200 transition-colors text-gray-700 font-medium leading-snug disabled:opacity-50"
               >
@@ -143,8 +143,8 @@ export default function ChatWidget() {
       <div className="bg-white border-t border-gray-100 shrink-0 p-3 flex gap-2">
         <input
           value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+          onChange={(e) => { setInput(e.target.value) }}
+          onKeyDown={(e) => { if (e.key === 'Enter') handleSend() }}
           placeholder="Ask a question..."
           disabled={isSending}
           className="flex-1 px-3.5 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-800 disabled:opacity-60"
@@ -192,7 +192,7 @@ export default function ChatWidget() {
               <RotateCcw className="w-4 h-4 text-white/70" />
             </button>
             <button
-              onClick={() => setIsOpen(false)}
+              onClick={() => { setIsOpen(false) }}
               className="p-1.5 rounded-lg hover:bg-white/10 transition"
             >
               <X className="w-4 h-4 text-white" />
@@ -223,7 +223,7 @@ export default function ChatWidget() {
 
       {/* Floating toggle button */}
       <button
-        onClick={() => setIsOpen((prev) => !prev)}
+        onClick={() => { setIsOpen((prev) => !prev) }}
         className="fixed bottom-6 right-4 sm:right-6 z-50 w-14 h-14 rounded-full flex items-center justify-center shadow-xl transition-all duration-200 hover:scale-110 active:scale-95"
         style={{ background: 'linear-gradient(135deg, #7B1113 0%, #A01515 100%)' }}
         title="Ask the Registrar Assistant"

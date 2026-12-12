@@ -100,7 +100,7 @@ export default function Layout() {
 
           {/* Mobile hamburger */}
           <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            onClick={() => { setMobileMenuOpen(!mobileMenuOpen) }}
             className="md:hidden p-2 rounded-lg hover:bg-gray-100 transition"
             style={{ color: '#7B1113' }}
           >
@@ -116,7 +116,7 @@ export default function Layout() {
           <div className="md:hidden border-t border-gray-100 bg-white px-4 py-3 space-y-1">
             {navItems.map(({ to, label, icon: Icon, end }) => (
               <NavLink key={to} to={to} end={end}
-                onClick={() => setMobileMenuOpen(false)}
+                onClick={() => { setMobileMenuOpen(false) }}
                 className={({ isActive }) =>
                   `flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition ${
                     isActive ? 'text-white' : 'text-gray-600 hover:bg-gray-50'
@@ -142,7 +142,7 @@ export default function Layout() {
             ) : (
               <NavLink
                 to="/login"
-                onClick={() => setMobileMenuOpen(false)}
+                onClick={() => { setMobileMenuOpen(false) }}
                 className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-50 transition"
               >
                 <UserCircle className="w-5 h-5" />

@@ -6,10 +6,10 @@ export default function ImageGallery({ images, alt = '' }: { images: string[]; a
 
   if (!images.length) return null
 
-  const open = (i: number) => setViewerIndex(i)
-  const close = () => setViewerIndex(null)
-  const prev = () => setViewerIndex(i => (i === null ? null : (i - 1 + images.length) % images.length))
-  const next = () => setViewerIndex(i => (i === null ? null : (i + 1) % images.length))
+  const open = (i: number) => { setViewerIndex(i) }
+  const close = () => { setViewerIndex(null) }
+  const prev = () => { setViewerIndex(i => (i === null ? null : (i - 1 + images.length) % images.length)) }
+  const next = () => { setViewerIndex(i => (i === null ? null : (i + 1) % images.length)) }
 
   const extra = images.length - 1
 
@@ -23,7 +23,7 @@ export default function ImageGallery({ images, alt = '' }: { images: string[]; a
       {/* Preview: 1 big image, with "+N more" overlay if there are more */}
       <div className="mt-3 relative rounded-xl overflow-hidden border border-gray-100 cursor-pointer"
         role="button" tabIndex={0} aria-label="Open image viewer"
-        onClick={() => open(0)} onKeyDown={onActivateKey(() => open(0))}>
+        onClick={() => { open(0) }} onKeyDown={onActivateKey(() => { open(0) })}>
         <img src={images[0]} alt={alt} className="w-full max-h-96 object-cover" />
         {extra > 0 && (
           <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
@@ -54,7 +54,7 @@ export default function ImageGallery({ images, alt = '' }: { images: string[]; a
             src={images[viewerIndex]}
             alt={alt}
             className="max-h-[90vh] max-w-[90vw] object-contain"
-            onClick={(e) => e.stopPropagation()}
+            onClick={(e) => { e.stopPropagation() }}
           />
 
           {images.length > 1 && (

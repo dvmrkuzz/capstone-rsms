@@ -125,7 +125,7 @@ export default function TrackPage() {
         <div className="flex gap-3">
           <input id="track-tracking-code"
             value={trackingNumber}
-            onChange={e => setTrackingNumber(e.target.value.toUpperCase())}
+            onChange={e => { setTrackingNumber(e.target.value.toUpperCase()) }}
             onKeyDown={e => { if (e.key === 'Enter') void handleTrack() }}
             placeholder="e.g. RSMS-20260101-0000"
             className="flex-1 px-4 py-3 border border-gray-200 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-red-800"

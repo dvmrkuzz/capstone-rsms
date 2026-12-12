@@ -157,7 +157,7 @@ export default function PickUpPage() {
               </label>
               <input id="pickup-tracking-code"
                 value={trackingCode}
-                onChange={e => setTrackingCode(e.target.value.toUpperCase())}
+                onChange={e => { setTrackingCode(e.target.value.toUpperCase()) }}
                 className="w-full px-5 py-4 border-2 border-gray-200 rounded-xl text-base font-mono focus:outline-none focus:border-red-800 transition"
                 placeholder="RSMS-YYYYMMDD-XXXX"
               />

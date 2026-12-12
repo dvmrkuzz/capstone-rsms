@@ -110,7 +110,7 @@ export default function ServiceRequestsPage() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
           <input
             value={search}
-            onChange={e => setSearch(e.target.value)}
+            onChange={e => { setSearch(e.target.value) }}
             placeholder="Search by tracking number..."
             className="w-full pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-800"
           />
@@ -211,7 +211,7 @@ export default function ServiceRequestsPage() {
                             <div className="relative inline-block">
                               <select
                                 value=""
-                                onChange={(e) => handleSelect(req, e.target.value)}
+                                onChange={(e) => { handleSelect(req, e.target.value) }}
                                 disabled={updateStatus.isPending}
                                 className="appearance-none text-xs font-semibold pl-3 pr-8 py-2 rounded-lg border-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-red-800 disabled:opacity-50"
                                 style={{ borderColor: '#7B1113', color: '#7B1113' }}
@@ -240,9 +240,9 @@ export default function ServiceRequestsPage() {
           <div className="px-5 py-3 border-t border-gray-100 flex items-center justify-between text-sm text-gray-500">
             <span>Page {page} of {data.totalPages} — {data.total} total</span>
             <div className="flex gap-2">
-              <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}
+              <button onClick={() => { setPage(p => Math.max(1, p - 1)) }} disabled={page === 1}
                 className="px-3 py-1 border rounded-lg disabled:opacity-40 hover:bg-gray-50">Previous</button>
-              <button onClick={() => setPage(p => Math.min(data.totalPages, p + 1))} disabled={page === data.totalPages}
+              <button onClick={() => { setPage(p => Math.min(data.totalPages, p + 1)) }} disabled={page === data.totalPages}
                 className="px-3 py-1 border rounded-lg disabled:opacity-40 hover:bg-gray-50">Next</button>
             </div>
           </div>
@@ -266,12 +266,12 @@ export default function ServiceRequestsPage() {
               </span>
             </div>
             <div className="flex gap-3">
-              <button onClick={() => setConfirmTarget(null)}
+              <button onClick={() => { setConfirmTarget(null) }}
                 className="flex-1 px-4 py-2.5 border border-gray-200 rounded-lg text-sm hover:bg-gray-50">
                 Cancel
               </button>
               <button
-                onClick={() => updateStatus.mutate({ id: confirmTarget.req.id, status: confirmTarget.to })}
+                onClick={() => { updateStatus.mutate({ id: confirmTarget.req.id, status: confirmTarget.to }) }}
                 disabled={updateStatus.isPending}
                 className="flex-1 px-4 py-2.5 text-white rounded-lg text-sm disabled:opacity-50"
                 style={{ background: '#7B1113' }}
@@ -295,7 +295,7 @@ export default function ServiceRequestsPage() {
             </label>
             <textarea id="servicerequests-reject-reason"
               value={rejectionReason}
-              onChange={e => setRejectionReason(e.target.value)}
+              onChange={e => { setRejectionReason(e.target.value) }}
               rows={3}
               className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-800 resize-none"
               placeholder="e.g. Incomplete requirements, unpaid fees..."
@@ -307,7 +307,7 @@ export default function ServiceRequestsPage() {
                 Cancel
               </button>
               <button
-                onClick={() => updateStatus.mutate({ id: rejectTarget.id, status: 'rejected', rejectionReason })}
+                onClick={() => { updateStatus.mutate({ id: rejectTarget.id, status: 'rejected', rejectionReason }) }}
                 disabled={!rejectionReason.trim() || updateStatus.isPending}
                 className="flex-1 px-4 py-2.5 text-white rounded-lg text-sm disabled:opacity-50"
                 style={{ background: '#7B1113' }}
