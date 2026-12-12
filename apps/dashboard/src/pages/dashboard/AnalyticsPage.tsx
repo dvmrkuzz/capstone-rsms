@@ -139,7 +139,7 @@ export default function AnalyticsPage() {
 
   const generateReport = useMutation({
     mutationFn: () => api.post('/analytics/generate-report').then(r => r.data),
-    onSuccess: (data) => setAiReport(data.report),
+    onSuccess: (data) => { setAiReport(data.report) },
   })
 
   if (isLoading) return <AnalyticsSkeleton />

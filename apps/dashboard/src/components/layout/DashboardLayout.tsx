@@ -31,7 +31,7 @@ export default function DashboardLayout() {
 
   const handleLogout = () => {
     clearAuth()
-    void navigate('/login')
+    navigate('/login')
   }
 
   return (

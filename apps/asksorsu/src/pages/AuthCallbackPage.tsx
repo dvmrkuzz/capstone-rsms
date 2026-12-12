@@ -12,7 +12,7 @@ export default function AuthCallbackPage() {
   useEffect(() => {
     const token = searchParams.get('token')
     if (!token) {
-      void navigate('/login', { replace: true })
+      navigate('/login', { replace: true })
       return
     }
 
@@ -22,7 +22,7 @@ export default function AuthCallbackPage() {
     api.get('/auth/me', { headers: { Authorization: `Bearer ${token}` } })
       .then(res => {
         setAuth(res.data, token)
-        void navigate('/my-requests', { replace: true })
+        navigate('/my-requests', { replace: true })
       })
       .catch(() => navigate('/login', { replace: true }))
     // eslint-disable-next-line react-hooks/exhaustive-deps

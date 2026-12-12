@@ -4,8 +4,7 @@ import { Embeddings, EmbeddingsParams } from '@langchain/core/embeddings';
 // so the model pipeline must be loaded via a dynamic import at runtime.
 // The part of the feature-extraction pipeline this file uses.
 type FeatureExtractor = (
-  text: string,
-  options: { pooling: 'mean'; normalize: boolean },
+  ...args: [text: string, options: { pooling: 'mean'; normalize: boolean }]
 ) => Promise<{ data: Float32Array }>;
 
 let extractorPromise: Promise<FeatureExtractor> | null = null;

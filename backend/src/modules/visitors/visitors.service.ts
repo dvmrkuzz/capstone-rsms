@@ -47,6 +47,47 @@ export class VisitorsService {
     return `RSMS-${year}${month}${day}-${random}`;
   }
 
+  /**
+   * Creates the service request for a kiosk document request and returns its
+   * new tracking number, or undefined when no active document type was chosen.
+   */
+  private async createKioskRequest(
+    dto: KioskCheckinDto,
+  ): Promise<string | undefined> {
+    if (!dto.documentTypeId) return undefined;
+
+    const docType = await this.documentTypeRepository.findOne({
+      where: { id: dto.documentTypeId, isActive: true },
+    });
+    if (!docType) return undefined;
+
+    const trackingNumber = this.generateTrackingNumber();
+    const copies = dto.copies ?? 1;
+    const pages = docType.pagesBased ? (dto.pages ?? null) : null;
+    const isExpress = dto.isExpress ?? false;
+
+    const serviceRequest = this.requestRepository.create({
+      documentTypeId: dto.documentTypeId,
+      status: RequestStatus.PENDING,
+      // Persist the quantity and reason the visitor actually entered at the
+      // kiosk instead of defaulting them; previously both were discarded and
+      // survived only as free text inside `remarks`.
+      copies,
+      pages,
+      isExpress,
+      // Record what the visitor was quoted, so a later change to the fee
+      // schedule does not alter the amount shown on their slip.
+      assessedFee: assessFees(docType, copies, pages, isExpress).total,
+      purpose: blankToUndefined(dto.requestPurpose) ?? 'Walk-in kiosk request',
+      trackingNumber,
+      remarks: dto.notes,
+      requesterEmail: dto.email ?? null,
+    });
+
+    await this.requestRepository.save(serviceRequest);
+    return trackingNumber;
+  }
+
   async kioskCheckin(dto: KioskCheckinDto) {
     const queueNumber = await this.generateQueueNumber();
 
@@ -57,39 +98,8 @@ export class VisitorsService {
         ? blankToUndefined(dto.trackingNumber)?.toUpperCase()
         : undefined;
 
-    if (dto.purpose === VisitorPurpose.DOCUMENT_REQUEST && dto.documentTypeId) {
-      const docType = await this.documentTypeRepository.findOne({
-        where: { id: dto.documentTypeId, isActive: true },
-      });
-
-      if (docType) {
-        trackingNumber = this.generateTrackingNumber();
-
-        const serviceRequest = this.requestRepository.create({
-          documentTypeId: dto.documentTypeId,
-          status: RequestStatus.PENDING,
-          // Persist the quantity and reason the visitor actually entered at the
-          // kiosk instead of defaulting them; previously both were discarded and
-          // survived only as free text inside `remarks`.
-          copies: dto.copies ?? 1,
-          pages: docType.pagesBased ? (dto.pages ?? null) : null,
-          isExpress: dto.isExpress ?? false,
-          // Record what the visitor was quoted, so a later change to the fee
-          // schedule does not alter the amount shown on their slip.
-          assessedFee: assessFees(
-            docType,
-            dto.copies ?? 1,
-            docType.pagesBased ? (dto.pages ?? null) : null,
-            dto.isExpress ?? false,
-          ).total,
-          purpose: blankToUndefined(dto.requestPurpose) ?? 'Walk-in kiosk request',
-          trackingNumber,
-          remarks: dto.notes,
-          requesterEmail: dto.email ?? null,
-        });
-
-        await this.requestRepository.save(serviceRequest);
-      }
+    if (dto.purpose === VisitorPurpose.DOCUMENT_REQUEST) {
+      trackingNumber = await this.createKioskRequest(dto);
     }
 
     // The DTO requires visitorType, but the service is also called directly

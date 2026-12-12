@@ -36,7 +36,7 @@ import {
     private sanitizeRequest(request: ServiceRequest) {
       const { user: relatedUser, ...rest } = request;
       // Nullable relation: kiosk (walk-in) requests have no user account.
-      const user = relatedUser as ServiceRequest['user'] | null;
+      const user: ServiceRequest['user'] | null = relatedUser;
       return {
         ...rest,
         user: user

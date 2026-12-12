@@ -95,7 +95,7 @@ export default function OverviewPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {pending > 0 && (
               <button
-                onClick={() => { void navigate('/dashboard/requests') }}
+                onClick={() => { navigate('/dashboard/requests') }}
                 className="flex items-center justify-between gap-3 p-4 rounded-xl border border-amber-100 bg-amber-50 hover:bg-amber-100 transition text-left"
               >
                 <div className="flex items-center gap-3">
@@ -112,7 +112,7 @@ export default function OverviewPage() {
             )}
             {waiting > 0 && (
               <button
-                onClick={() => { void navigate('/dashboard/counter') }}
+                onClick={() => { navigate('/dashboard/counter') }}
                 className="flex items-center justify-between gap-3 p-4 rounded-xl border border-red-100 hover:opacity-90 transition text-left"
                 style={{ background: '#F9F0F0' }}
               >
@@ -192,7 +192,7 @@ export default function OverviewPage() {
         <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
           <h2 className="font-bold text-gray-800">Recent Service Requests</h2>
           <button
-            onClick={() => { void navigate('/dashboard/requests') }}
+            onClick={() => { navigate('/dashboard/requests') }}
             className="text-xs font-semibold hover:underline"
             style={{ color: '#7B1113' }}
           >

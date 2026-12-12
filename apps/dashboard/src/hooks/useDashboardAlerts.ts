@@ -59,7 +59,7 @@ export function useDashboardAlerts() {
           icon: 'visitor',
           title: 'New visitor checked in',
           message: `${v.visitorName} — Queue ${v.queueNumber}`,
-          onClick: () => { void navigate('/dashboard/counter') },
+          onClick: () => { navigate('/dashboard/counter') },
         })
       })
       playNotificationSound()
@@ -85,7 +85,7 @@ export function useDashboardAlerts() {
           icon: 'request',
           title: 'New service request',
           message: `${r.trackingNumber} — ${r.documentType?.name ?? 'Document request'}`,
-          onClick: () => { void navigate('/dashboard/requests') },
+          onClick: () => { navigate('/dashboard/requests') },
         })
       })
       playNotificationSound()
