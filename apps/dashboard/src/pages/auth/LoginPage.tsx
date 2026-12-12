@@ -44,9 +44,19 @@ export default function LoginPage() {
       setAuth(user, accessToken)
       navigate('/dashboard')
     } catch (err: any) {
-      setServerError(
-        err.response?.data?.message ?? 'Login failed. Please try again.'
-      )
+      const status = err.response?.status
+      if (status === 429) {
+        setServerError('Too many login attempts. Please wait a minute and try again.')
+      } else if (status === 401) {
+        setServerError('Invalid email or password.')
+      } else if (!err.response) {
+        setServerError('Cannot reach the server. Check your connection and try again.')
+      } else {
+        const message = err.response?.data?.message
+        setServerError(
+          (Array.isArray(message) ? message[0] : message) ?? 'Login failed. Please try again.'
+        )
+      }
     }
   }
 
