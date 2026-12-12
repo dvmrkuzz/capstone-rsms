@@ -3,6 +3,7 @@ import {
     Param, Query, UseGuards, ParseUUIDPipe,
     ParseIntPipe, DefaultValuePipe,
   } from '@nestjs/common';
+  import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
   import { ServicesService } from './services.service';
   import { CreateServiceRequestDto, UpdateStatusDto } from './dto';
   import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
@@ -40,6 +41,8 @@ import {
   
     @Public()
     @Get('track/:trackingNumber')
+    @UseGuards(ThrottlerGuard)
+    @Throttle({ default: { limit: 20, ttl: 60000 } })
     findByTracking(@Param('trackingNumber') trackingNumber: string) {
       return this.servicesService.findByTracking(trackingNumber);
     }

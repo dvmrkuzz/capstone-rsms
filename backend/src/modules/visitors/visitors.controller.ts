@@ -3,6 +3,7 @@ import {
   Param, Query, UseGuards, ParseUUIDPipe,
   ParseIntPipe, DefaultValuePipe, Request,
 } from '@nestjs/common';
+import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import { VisitorsService } from './visitors.service';
 import { KioskCheckinDto, AssessFeesDto } from './dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
@@ -20,11 +21,17 @@ export class VisitorsController {
   }
 
   @Post('assess-fees')
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { limit: 60, ttl: 60000 } })
   assessFees(@Body() dto: AssessFeesDto) {
     return this.visitorsService.assessRequestFees(dto);
   }
 
+  // Public kiosk endpoint that writes to the database: capped so a script
+  // cannot flood the queue, but high enough for a busy kiosk.
   @Post('checkin')
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { limit: 30, ttl: 60000 } })
   kioskCheckin(@Body() dto: KioskCheckinDto) {
     return this.visitorsService.kioskCheckin(dto);
   }

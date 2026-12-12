@@ -18,6 +18,7 @@ import { Test } from '@nestjs/testing';
 import { ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt';
 import request from 'supertest';
@@ -194,6 +195,7 @@ describe('RSMS API integration (frontend to backend)', () => {
 
     const moduleRef = await Test.createTestingModule({
       imports: [
+        ThrottlerModule.forRoot([{ name: 'default', ttl: 60000, limit: 20 }]),
         PassportModule.register({ defaultStrategy: 'jwt' }),
         JwtModule.register({
           secret: JWT_SECRET,
