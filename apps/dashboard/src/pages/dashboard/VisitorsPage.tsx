@@ -30,6 +30,83 @@ const VISITOR_TYPE_LABELS: Record<string, string> = {
   non_student: 'Non-Student',
 }
 
+const PURPOSE_BADGES: Record<string, { label: string; style: string }> = {
+  document_request: { label: 'Document Request', style: 'bg-blue-50 text-blue-700' },
+  pick_up: { label: 'Pick Up', style: 'bg-purple-50 text-purple-700' },
+}
+
+const QUEUE_STATUS_BADGES: Record<string, { label: string; style: string }> = {
+  served: { label: 'Served', style: 'bg-green-100 text-green-700' },
+  skipped: { label: 'Not Present', style: 'bg-gray-100 text-gray-600' },
+  waiting: { label: 'Waiting', style: 'bg-amber-100 text-amber-700' },
+}
+
+// Anything that is not a document request shows as Pick Up, and any status
+// other than served/skipped shows as Waiting (same as before).
+const purposeBadge = (purpose: string) =>
+  purpose === 'document_request' ? PURPOSE_BADGES.document_request : PURPOSE_BADGES.pick_up
+
+const queueStatusBadge = (status: string) =>
+  status === 'served' || status === 'skipped' ? QUEUE_STATUS_BADGES[status] : QUEUE_STATUS_BADGES.waiting
+
+function VisitorRow({ visitor: v, serving, onServe }: {
+  visitor: VisitorLog
+  serving: boolean
+  onServe: () => void
+}) {
+  const visitorType = v.visitorType ?? 'non_student'
+  const purpose = purposeBadge(v.purpose)
+  const status = queueStatusBadge(v.queueStatus)
+  return (
+    <tr className="hover:bg-red-50/30 transition">
+      <td className="px-4 py-3">
+        <span className="inline-flex items-center gap-1.5 font-black text-gray-700">
+          <Hash className="w-3.5 h-3.5 text-gray-400" />
+          {v.queueNumber}
+        </span>
+      </td>
+      <td className="px-4 py-3">
+        <p className="font-medium text-gray-800">{v.visitorName}</p>
+        {v.studentId && <p className="text-xs text-gray-400">{v.studentId}</p>}
+      </td>
+      <td className="px-4 py-3">
+        <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${VISITOR_TYPE_STYLES[visitorType]}`}>
+          {VISITOR_TYPE_LABELS[visitorType]}
+        </span>
+      </td>
+      <td className="px-4 py-3">
+        <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${purpose.style}`}>
+          {purpose.label}
+        </span>
+      </td>
+      <td className="px-4 py-3 text-xs text-gray-500 font-mono">
+        {v.trackingNumber ?? '—'}
+      </td>
+      <td className="px-4 py-3 text-xs text-gray-500">
+        {new Date(v.timeIn).toLocaleTimeString('en-PH', { hour: '2-digit', minute: '2-digit' })}
+      </td>
+      <td className="px-4 py-3">
+        <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${status.style}`}>
+          {status.label}
+        </span>
+      </td>
+      <td className="px-4 py-3">
+        {v.queueStatus === 'waiting' && (
+          <button
+            onClick={onServe}
+            disabled={serving}
+            className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg text-white disabled:opacity-50 transition"
+            style={{ background: '#7B1113' }}
+          >
+            <CheckCircle className="w-3.5 h-3.5" />
+            Mark Served
+          </button>
+        )}
+      </td>
+    </tr>
+  )
+}
+
 export default function VisitorsPage() {
   const queryClient = useQueryClient()
   const [showCheckin, setShowCheckin] = useState(false)
@@ -154,68 +231,12 @@ export default function VisitorsPage() {
                 <tr><td colSpan={8} className="text-center py-10 text-gray-400">No visitors today</td></tr>
               ) : (
                 visitors?.data?.map((v: VisitorLog) => (
-                  <tr key={v.id} className="hover:bg-red-50/30 transition">
-                    <td className="px-4 py-3">
-                      <span className="inline-flex items-center gap-1.5 font-black text-gray-700">
-                        <Hash className="w-3.5 h-3.5 text-gray-400" />
-                        {v.queueNumber}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <p className="font-medium text-gray-800">{v.visitorName}</p>
-                      {v.studentId && <p className="text-xs text-gray-400">{v.studentId}</p>}
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${
-                        VISITOR_TYPE_STYLES[v.visitorType ?? 'non_student']
-                      }`}>
-                        {VISITOR_TYPE_LABELS[v.visitorType ?? 'non_student']}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${
-                        v.purpose === 'document_request'
-                          ? 'bg-blue-50 text-blue-700'
-                          : 'bg-purple-50 text-purple-700'
-                      }`}>
-                        {v.purpose === 'document_request' ? 'Document Request' : 'Pick Up'}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-xs text-gray-500 font-mono">
-                      {v.trackingNumber ?? '—'}
-                    </td>
-                    <td className="px-4 py-3 text-xs text-gray-500">
-                      {new Date(v.timeIn).toLocaleTimeString('en-PH', { hour: '2-digit', minute: '2-digit' })}
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${
-                        v.queueStatus === 'served'
-                          ? 'bg-green-100 text-green-700'
-                          : v.queueStatus === 'skipped'
-                          ? 'bg-gray-100 text-gray-600'
-                          : 'bg-amber-100 text-amber-700'
-                      }`}>
-                        {v.queueStatus === 'served'
-                          ? 'Served'
-                          : v.queueStatus === 'skipped'
-                          ? 'Not Present'
-                          : 'Waiting'}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      {v.queueStatus === 'waiting' && (
-                        <button
-                          onClick={() => { markServed.mutate(v.id) }}
-                          disabled={markServed.isPending}
-                          className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg text-white disabled:opacity-50 transition"
-                          style={{ background: '#7B1113' }}
-                        >
-                          <CheckCircle className="w-3.5 h-3.5" />
-                          Mark Served
-                        </button>
-                      )}
-                    </td>
-                  </tr>
+                  <VisitorRow
+                    key={v.id}
+                    visitor={v}
+                    serving={markServed.isPending}
+                    onServe={() => { markServed.mutate(v.id) }}
+                  />
                 ))
               )}
             </tbody>

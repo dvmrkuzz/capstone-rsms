@@ -24,6 +24,119 @@ const VISITOR_TYPE_LABELS: Record<string, string> = {
   non_student: 'Non-Student',
 }
 
+function purposeText(v: QueueVisitor): string {
+  if (v.purpose !== 'document_request') return 'Pick Up'
+  return v.documentTypeName ? `Document Request — ${v.documentTypeName}` : 'Document Request'
+}
+
+const describe = (v: QueueVisitor) =>
+  [VISITOR_TYPE_LABELS[v.visitorType ?? 'non_student'], purposeText(v)].join(' · ')
+
+function NowServingPanel({ loading, visitor, serving, skipping, onServe, onSkip }: {
+  loading: boolean
+  visitor: QueueVisitor | null
+  serving: boolean
+  skipping: boolean
+  onServe: (id: string) => void
+  onSkip: (id: string) => void
+}) {
+  if (loading) {
+    return (
+      <div className="py-10 flex flex-col items-center" role="status" aria-busy="true">
+        <Skeleton className="h-4 w-28 mb-4" />
+        <Skeleton className="h-20 w-48 mb-4 rounded-xl" />
+        <Skeleton className="h-4 w-40" />
+        <span className="sr-only">Loading queue</span>
+      </div>
+    )
+  }
+  if (!visitor) {
+    return (
+      <div className="py-10">
+        <Users className="w-12 h-12 text-gray-200 mx-auto mb-3" />
+        <p className="text-xl font-bold text-gray-400">No one is waiting</p>
+        <p className="text-sm text-gray-400 mt-1">
+          New kiosk check-ins will appear here automatically.
+        </p>
+      </div>
+    )
+  }
+  const busy = serving || skipping
+  return (
+    <>
+      <p className="text-sm font-semibold uppercase tracking-widest text-gray-400 mb-2">Now Serving</p>
+      <p className="text-7xl font-black mb-3" style={{ color: '#7B1113' }}>
+        {visitor.queueNumber}
+      </p>
+      <p className="text-2xl font-bold text-gray-800">{visitor.visitorName}</p>
+      {visitor.studentId && (
+        <p className="text-sm text-gray-400 mt-0.5">{visitor.studentId}</p>
+      )}
+      <p className="text-sm text-gray-500 mt-2">{describe(visitor)}</p>
+      {visitor.trackingNumber && (
+        <p className="text-xs text-gray-400 font-mono mt-1">{visitor.trackingNumber}</p>
+      )}
+      <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+        <button
+          onClick={() => { onServe(visitor.id) }}
+          disabled={busy}
+          className="inline-flex items-center gap-2 px-10 py-4 rounded-xl text-white text-lg font-bold disabled:opacity-50 transition hover:opacity-90"
+          style={{ background: '#7B1113' }}
+        >
+          <CheckCircle className="w-6 h-6" />
+          {serving ? 'Saving...' : 'Done — Call Next'}
+        </button>
+        <button
+          onClick={() => { onSkip(visitor.id) }}
+          disabled={busy}
+          title="The number was called but the visitor is not present"
+          className="inline-flex items-center gap-2 px-6 py-4 rounded-xl border-2 border-gray-200 text-gray-600 text-base font-bold disabled:opacity-50 transition hover:bg-gray-50"
+        >
+          <SkipForward className="w-5 h-5" />
+          {skipping ? 'Skipping...' : 'Not Present — Skip'}
+        </button>
+      </div>
+    </>
+  )
+}
+
+function SkippedRow({ visitor: v, recalling, onRecall }: {
+  visitor: QueueVisitor
+  recalling: boolean
+  onRecall: () => void
+}) {
+  const alreadyRecalled = v.recallCount >= 1
+  return (
+    <div className="px-5 py-3 flex items-center justify-between hover:bg-amber-50/40 transition">
+      <div className="flex items-center gap-3">
+        <span className="inline-flex items-center gap-1 font-black text-gray-700">
+          <Hash className="w-3.5 h-3.5 text-gray-400" />
+          {v.queueNumber}
+        </span>
+        <span className="text-sm text-gray-700">{v.visitorName}</span>
+        {v.recallCount > 0 && (
+          <span className="text-[11px] px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">
+            recalled once
+          </span>
+        )}
+      </div>
+      <button
+        onClick={onRecall}
+        disabled={recalling || alreadyRecalled}
+        title={
+          alreadyRecalled
+            ? 'Already recalled once — the visitor must register again'
+            : 'The visitor has come back: return this number to the queue'
+        }
+        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-gray-200 text-xs font-bold text-gray-600 disabled:opacity-40 transition hover:bg-gray-50"
+      >
+        <Undo2 className="w-3.5 h-3.5" />
+        Return to Queue
+      </button>
+    </div>
+  )
+}
+
 export default function CounterPage() {
   const queryClient = useQueryClient()
 
@@ -63,16 +176,6 @@ export default function CounterPage() {
   const nowServing = waiting.at(0) ?? null
   const nextUp = waiting.slice(1, 6)
 
-  const describe = (v: QueueVisitor) => {
-    const parts = [VISITOR_TYPE_LABELS[v.visitorType ?? 'non_student']]
-    if (v.purpose === 'document_request') {
-      parts.push(v.documentTypeName ? `Document Request — ${v.documentTypeName}` : 'Document Request')
-    } else {
-      parts.push('Pick Up')
-    }
-    return parts.join(' · ')
-  }
-
   return (
     <div className="space-y-5">
 
@@ -95,57 +198,14 @@ export default function CounterPage() {
 
       {/* Now Serving Card */}
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-10 text-center">
-        {isLoading ? (
-          <div className="py-10 flex flex-col items-center" role="status" aria-busy="true">
-            <Skeleton className="h-4 w-28 mb-4" />
-            <Skeleton className="h-20 w-48 mb-4 rounded-xl" />
-            <Skeleton className="h-4 w-40" />
-            <span className="sr-only">Loading queue</span>
-          </div>
-        ) : nowServing ? (
-          <>
-            <p className="text-sm font-semibold uppercase tracking-widest text-gray-400 mb-2">Now Serving</p>
-            <p className="text-7xl font-black mb-3" style={{ color: '#7B1113' }}>
-              {nowServing.queueNumber}
-            </p>
-            <p className="text-2xl font-bold text-gray-800">{nowServing.visitorName}</p>
-            {nowServing.studentId && (
-              <p className="text-sm text-gray-400 mt-0.5">{nowServing.studentId}</p>
-            )}
-            <p className="text-sm text-gray-500 mt-2">{describe(nowServing)}</p>
-            {nowServing.trackingNumber && (
-              <p className="text-xs text-gray-400 font-mono mt-1">{nowServing.trackingNumber}</p>
-            )}
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <button
-                onClick={() => { markServed.mutate(nowServing.id) }}
-                disabled={markServed.isPending || skipVisitor.isPending}
-                className="inline-flex items-center gap-2 px-10 py-4 rounded-xl text-white text-lg font-bold disabled:opacity-50 transition hover:opacity-90"
-                style={{ background: '#7B1113' }}
-              >
-                <CheckCircle className="w-6 h-6" />
-                {markServed.isPending ? 'Saving...' : 'Done — Call Next'}
-              </button>
-              <button
-                onClick={() => { skipVisitor.mutate(nowServing.id) }}
-                disabled={markServed.isPending || skipVisitor.isPending}
-                title="The number was called but the visitor is not present"
-                className="inline-flex items-center gap-2 px-6 py-4 rounded-xl border-2 border-gray-200 text-gray-600 text-base font-bold disabled:opacity-50 transition hover:bg-gray-50"
-              >
-                <SkipForward className="w-5 h-5" />
-                {skipVisitor.isPending ? 'Skipping...' : 'Not Present — Skip'}
-              </button>
-            </div>
-          </>
-        ) : (
-          <div className="py-10">
-            <Users className="w-12 h-12 text-gray-200 mx-auto mb-3" />
-            <p className="text-xl font-bold text-gray-400">No one is waiting</p>
-            <p className="text-sm text-gray-400 mt-1">
-              New kiosk check-ins will appear here automatically.
-            </p>
-          </div>
-        )}
+        <NowServingPanel
+          loading={isLoading}
+          visitor={nowServing}
+          serving={markServed.isPending}
+          skipping={skipVisitor.isPending}
+          onServe={(id) => { markServed.mutate(id) }}
+          onSkip={(id) => { skipVisitor.mutate(id) }}
+        />
       </div>
 
       {/* Next Up */}
@@ -180,33 +240,12 @@ export default function CounterPage() {
           </div>
           <div className="divide-y divide-gray-50">
             {skipped.map((v) => (
-              <div key={v.id} className="px-5 py-3 flex items-center justify-between hover:bg-amber-50/40 transition">
-                <div className="flex items-center gap-3">
-                  <span className="inline-flex items-center gap-1 font-black text-gray-700">
-                    <Hash className="w-3.5 h-3.5 text-gray-400" />
-                    {v.queueNumber}
-                  </span>
-                  <span className="text-sm text-gray-700">{v.visitorName}</span>
-                  {v.recallCount > 0 && (
-                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">
-                      recalled once
-                    </span>
-                  )}
-                </div>
-                <button
-                  onClick={() => { recallVisitor.mutate(v.id) }}
-                  disabled={recallVisitor.isPending || v.recallCount >= 1}
-                  title={
-                    v.recallCount >= 1
-                      ? 'Already recalled once — the visitor must register again'
-                      : 'The visitor has come back: return this number to the queue'
-                  }
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-gray-200 text-xs font-bold text-gray-600 disabled:opacity-40 transition hover:bg-gray-50"
-                >
-                  <Undo2 className="w-3.5 h-3.5" />
-                  Return to Queue
-                </button>
-              </div>
+              <SkippedRow
+                key={v.id}
+                visitor={v}
+                recalling={recallVisitor.isPending}
+                onRecall={() => { recallVisitor.mutate(v.id) }}
+              />
             ))}
           </div>
         </div>
