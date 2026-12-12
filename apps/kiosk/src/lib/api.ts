@@ -16,20 +16,14 @@ api.interceptors.request.use((config) => {
   return config
 })
 
-// Handle 401 globally: an expired or invalid session sends the user back to
-// the login page. A 401 from the login request itself only means "wrong email
-// or password", so it is left for the login form to show; redirecting there
-// would reload the page and wipe the error message before it can be read.
+// Handle 401 globally — redirect to login
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    const isLoginRequest = String(error.config?.url ?? '').includes('/auth/login')
-    if (error.response?.status === 401 && !isLoginRequest) {
+    if (error.response?.status === 401) {
       localStorage.removeItem('rsms_token')
       localStorage.removeItem('rsms_user')
-      if (window.location.pathname !== '/login') {
-        window.location.href = '/login'
-      }
+      window.location.href = '/login'
     }
     return Promise.reject(error)
   }
