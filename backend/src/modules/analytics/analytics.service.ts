@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Between } from 'typeorm';
 import { ServiceRequest, RequestStatus } from '../../database/entities/service-request.entity';
 import { VisitorLog } from '../../database/entities/visitor-log.entity';
-import { DocumentType } from '../../database/entities/document-type.entity';
+import type { DocumentType } from '../../database/entities/document-type.entity';
 import { User, UserRole } from '../../database/entities/user.entity';
 
 export type FullAnalytics = Awaited<
@@ -17,8 +17,6 @@ export class AnalyticsService {
     private readonly requestRepository: Repository<ServiceRequest>,
     @InjectRepository(VisitorLog)
     private readonly visitorRepository: Repository<VisitorLog>,
-    @InjectRepository(DocumentType)
-    private readonly documentTypeRepository: Repository<DocumentType>,
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
   ) {}
