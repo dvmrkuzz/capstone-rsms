@@ -3,40 +3,8 @@ import { useQuery } from '@tanstack/react-query'
 import { Megaphone, Clock, Search } from 'lucide-react'
 import api from '../lib/api'
 import type { Announcement } from '../types'
-
-const TARGET_LABELS: Record<string, string> = {
-  all: 'General',
-  students: 'Students',
-  staff: 'Staff',
-  kiosk: 'Campus',
-}
-
-const TARGET_COLORS: Record<string, string> = {
-  all: 'bg-blue-100 text-blue-700',
-  students: 'bg-green-100 text-green-700',
-  staff: 'bg-purple-100 text-purple-700',
-  kiosk: 'bg-amber-100 text-amber-700',
-}
-
-function ExpandableText({ text, limit = 300 }: { text: string; limit?: number }) {
-  const [expanded, setExpanded] = useState(false)
-  const isLong = text.length > limit
-  const shown = expanded || !isLong ? text : text.slice(0, limit) + '...'
-  return (
-    <div>
-      <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-line">{shown}</p>
-      {isLong && (
-        <button
-          onClick={() => { setExpanded(!expanded) }}
-          className="text-xs font-semibold mt-1 hover:underline"
-          style={{ color: '#7B1113' }}
-        >
-          {expanded ? 'See less' : 'See more'}
-        </button>
-      )}
-    </div>
-  )
-}
+import ExpandableText from '../components/ExpandableText'
+import { TARGET_COLORS, TARGET_LABELS, getImages } from '../lib/announcements'
 
 export default function AnnouncementsPage() {
   const [search, setSearch] = useState('')
@@ -59,15 +27,6 @@ export default function AnnouncementsPage() {
       a.content.toLowerCase().includes(q)
     )
   })
-
-  const getImages = (a: Announcement): string[] => {
-    const list: string[] = []
-    if (a.imageBase64List) {
-      try { list.push(...JSON.parse(a.imageBase64List)) } catch { /* ignore */ }
-    }
-    if (a.imageBase64) list.push(a.imageBase64)
-    return list
-  }
 
   return (
     <div className="space-y-6">

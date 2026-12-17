@@ -1,8 +1,9 @@
-import { useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import { Megaphone, ArrowRight, Clock, Pin } from 'lucide-react'
 import type { Announcement } from '../../types'
 import ImageGallery from '../ImageGallary'
+import ExpandableText from '../ExpandableText'
+import { TARGET_COLORS, TARGET_LABELS, getImages } from '../../lib/announcements'
 
 const timeAgo = (date: string): string => {
   const diff = Date.now() - new Date(date).getTime()
@@ -13,49 +14,6 @@ const timeAgo = (date: string): string => {
   if (hrs < 24) return `${hrs}h ago`
   if (days < 7) return `${days}d ago`
   return new Date(date).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' })
-}
-
-const TARGET_COLORS: Record<string, string> = {
-  all: 'bg-blue-100 text-blue-700',
-  students: 'bg-green-100 text-green-700',
-  staff: 'bg-purple-100 text-purple-700',
-  kiosk: 'bg-amber-100 text-amber-700',
-}
-
-const TARGET_LABELS: Record<string, string> = {
-  all: 'General',
-  students: 'Students',
-  staff: 'Staff',
-  kiosk: 'Campus',
-}
-
-const getImages = (a: Announcement): string[] => {
-  const list: string[] = []
-  if (a.imageBase64List) {
-    try { list.push(...JSON.parse(a.imageBase64List)) } catch { /* ignore */ }
-  }
-  if (a.imageBase64) list.push(a.imageBase64)
-  return list
-}
-
-function ExpandableText({ text, limit = 300 }: { text: string; limit?: number }) {
-  const [expanded, setExpanded] = useState(false)
-  const isLong = text.length > limit
-  const shown = expanded || !isLong ? text : text.slice(0, limit) + '...'
-  return (
-    <div>
-      <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-line">{shown}</p>
-      {isLong && (
-        <button
-          onClick={() => { setExpanded(!expanded) }}
-          className="text-xs font-semibold mt-1 hover:underline"
-          style={{ color: '#7B1113' }}
-        >
-          {expanded ? 'See less' : 'See more'}
-        </button>
-      )}
-    </div>
-  )
 }
 
 function FeedSkeleton() {
