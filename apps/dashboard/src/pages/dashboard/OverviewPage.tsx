@@ -42,7 +42,7 @@ function AttentionPanel({ pending, waiting, onOpenRequests, onOpenCounter }: {
       <div className="flex items-center gap-3 p-4 rounded-xl bg-green-50 border border-green-100">
         <PartyPopper className="w-6 h-6 text-green-600 shrink-0" />
         <p className="text-sm font-semibold text-green-700">
-          You're all caught up! No pending requests or visitors waiting.
+          You&apos;re all caught up! No pending requests or visitors waiting.
         </p>
       </div>
     )

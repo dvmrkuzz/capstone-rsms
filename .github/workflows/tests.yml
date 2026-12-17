@@ -8,6 +8,10 @@ on:
     branches: [master]
   pull_request:
 
+# Least privilege: the job only reads the code, so the token gets read access only.
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest

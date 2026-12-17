@@ -207,7 +207,7 @@ function AiReportCard({ report, reportDate, totalReq, completionRate, pendingCou
           <Sparkles className="w-5 h-5 text-white" />
           <div>
             <p className="font-bold text-white text-sm">AI-Generated Narrative Report</p>
-            <p className="text-white/60 text-xs">Registrar's Office · SorSU Bulan · {reportDate}</p>
+            <p className="text-white/60 text-xs">Registrar&apos;s Office · SorSU Bulan · {reportDate}</p>
           </div>
         </div>
         <button

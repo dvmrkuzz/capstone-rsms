@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { FileText, Package, ArrowRight, } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import logo from '../assets/logo.png'
+import PurposeStep, { type Purpose } from '../components/home/PurposeStep'
 type VisitorType = 'student' | 'alumni' | 'non_student'
 
 // Focuses an input once when it mounts (same effect as the autoFocus attribute).
@@ -62,7 +63,7 @@ export default function HomePage() {
     setStep('purpose')
   }
 
-  const handlePurpose = (purpose: 'document-request' | 'pickup') => {
+  const handlePurpose = (purpose: Purpose) => {
     // Visitor details are passed through router state rather than the URL so
     // that personal information is not written into the address bar, the
     // browser history, or the back-button stack of a shared kiosk device.
@@ -99,7 +100,7 @@ export default function HomePage() {
         <div>
           <p className="text-white font-extrabold text-xl tracking-wide">SORSOGON STATE UNIVERSITY</p>
           <p className="font-bold text-base tracking-widest" style={{ color: '#F0D080' }}>
-            BULAN CAMPUS — REGISTRAR'S OFFICE
+            BULAN CAMPUS — REGISTRAR&apos;S OFFICE
           </p>
           <div className="h-0.5 w-24 mt-1 rounded" style={{ background: '#C9A84C' }} />
         </div>
@@ -217,58 +218,11 @@ export default function HomePage() {
         )}
 
         {step === 'purpose' && (
-          <div className="w-full max-w-2xl space-y-8">
-            <div className="text-center space-y-2">
-              <h1 className="text-4xl font-black text-white tracking-wide">
-                HOW CAN WE HELP YOU?
-              </h1>
-              <p className="text-white/70 text-lg">
-                Welcome, <span className="font-bold text-white">{details.firstName}</span>! Select your purpose
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 gap-8">
-              <button
-                onClick={() => { handlePurpose('document-request') }}
-                className="bg-white rounded-3xl p-10 text-center shadow-2xl transition-all active:scale-95 hover:scale-105"
-              >
-                <div className="w-24 h-24 rounded-2xl flex items-center justify-center mx-auto mb-5"
-                  style={{ background: '#F5EDED' }}>
-                  <FileText className="w-12 h-12" style={{ color: '#7B1113' }} />
-                </div>
-                <p className="font-black text-2xl tracking-wide mb-2" style={{ color: '#7B1113' }}>DOCUMENT</p>
-                <p className="font-black text-2xl tracking-wide mb-3" style={{ color: '#7B1113' }}>REQUEST</p>
-                <p className="text-sm text-gray-500 leading-snug">
-                  Request TOR, COE, Diploma, Good Moral &amp; other documents
-                </p>
-              </button>
-
-              <button
-                onClick={() => { handlePurpose('pickup') }}
-                className="rounded-3xl p-10 text-center shadow-2xl transition-all active:scale-95 hover:scale-105 border-2"
-                style={{ background: 'rgba(255,255,255,0.12)', borderColor: 'rgba(240,208,128,0.6)' }}
-              >
-                <div className="w-24 h-24 rounded-2xl flex items-center justify-center mx-auto mb-5"
-                  style={{ background: 'rgba(240,208,128,0.2)' }}>
-                  <Package className="w-12 h-12" style={{ color: '#F0D080' }} />
-                </div>
-                <p className="font-black text-2xl tracking-wide mb-2 text-white">PICK UP</p>
-                <p className="font-black text-2xl tracking-wide mb-3 text-white">DOCUMENT</p>
-                <p className="text-white/60 text-sm leading-snug">
-                  Claim a previously requested document
-                </p>
-              </button>
-            </div>
-
-            <div className="text-center">
-              <button
-                onClick={() => { setStep('details') }}
-                className="text-white/50 hover:text-white text-sm underline transition"
-              >
-                ← Go back and edit details
-              </button>
-            </div>
-          </div>
+          <PurposeStep
+            firstName={details.firstName}
+            onSelect={handlePurpose}
+            onBack={() => { setStep('details') }}
+          />
         )}
       </div>
 
