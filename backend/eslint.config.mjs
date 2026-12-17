@@ -24,6 +24,10 @@ export default tseslint.config(
     },
   },
   {
+    // Codacy also runs the base no-unused-vars rule, which this config leaves
+    // off (typescript-eslint replaces it). Its inline disable comments would
+    // otherwise be reported as unused here (and stripped by --fix).
+    linterOptions: { reportUnusedDisableDirectives: 'off' },
     languageOptions: {
       globals: {
         ...globals.node,
@@ -44,8 +48,4 @@ export default tseslint.config(
       "prettier/prettier": ["error", { endOfLine: "auto" }],
     },
   },
-  // Codacy also runs the base no-unused-vars rule, which this config leaves off
-  // (typescript-eslint replaces it). Its inline disable comments would otherwise
-  // be reported as unused here (and stripped by --fix).
-  { linterOptions: { reportUnusedDisableDirectives: 'off' } },
 );

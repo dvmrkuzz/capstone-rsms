@@ -18,9 +18,9 @@ export default eslintConfig.defineConfig([
     languageOptions: {
       globals: globals.browser,
     },
+    // Codacy also runs the base no-unused-vars rule, which this config leaves
+    // off (typescript-eslint replaces it). Its inline disable comments would
+    // otherwise be reported as unused here (and stripped by --fix).
+    linterOptions: { reportUnusedDisableDirectives: 'off' },
   },
-  // Codacy also runs the base no-unused-vars rule, which this config leaves off
-  // (typescript-eslint replaces it). Its inline disable comments would otherwise
-  // be reported as unused here (and stripped by --fix).
-  { linterOptions: { reportUnusedDisableDirectives: 'off' } },
 ])
