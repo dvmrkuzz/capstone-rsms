@@ -190,13 +190,13 @@ export class IngestionService implements OnModuleInit {
     }
     if (/\.pdf$/i.test(resolved)) {
       const { PDFParse } = await import('pdf-parse');
-      // eslint-disable-next-line -- security/detect-non-literal-fs-filename: path is checked to stay inside KB_DIR above
+      // eslint-disable-next-line security/detect-non-literal-fs-filename -- path is checked to stay inside KB_DIR above
       const buffer = fs.readFileSync(resolved);
       const parser = new PDFParse({ data: buffer });
       const result = await parser.getText();
       return result.text;
     }
-    // eslint-disable-next-line -- security/detect-non-literal-fs-filename: path is checked to stay inside KB_DIR above
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- path is checked to stay inside KB_DIR above
     return fs.readFileSync(resolved, 'utf8');
   }
 
