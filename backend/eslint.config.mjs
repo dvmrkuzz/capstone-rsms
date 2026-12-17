@@ -2,6 +2,8 @@
 import eslint from '@eslint/js';
 import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended';
 import globals from 'globals';
+import pluginSecurity from 'eslint-plugin-security';
+import pluginSecurityNode from 'eslint-plugin-security-node';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
@@ -11,6 +13,16 @@ export default tseslint.config(
   eslint.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
   eslintPluginPrettierRecommended,
+  // Same security checks Codacy runs, so findings show up locally too.
+  pluginSecurity.configs.recommended,
+  {
+    plugins: { 'security-node': pluginSecurityNode },
+    rules: {
+      'security-node/detect-dangerous-redirects': 'error',
+      // Off in Codacy too: flags every obj[key] lookup, almost all false alarms.
+      'security/detect-object-injection': 'off',
+    },
+  },
   {
     languageOptions: {
       globals: {
@@ -32,8 +44,8 @@ export default tseslint.config(
       "prettier/prettier": ["error", { endOfLine: "auto" }],
     },
   },
-  // Codacy runs the base no-unused-vars rule and eslint-plugin-security, which
-  // this config does not load. Their inline disable comments would otherwise be
-  // reported as unused here (and stripped by --fix).
+  // Codacy also runs the base no-unused-vars rule, which this config leaves off
+  // (typescript-eslint replaces it). Its inline disable comments would otherwise
+  // be reported as unused here (and stripped by --fix).
   { linterOptions: { reportUnusedDisableDirectives: 'off' } },
 );

@@ -79,7 +79,7 @@ import {
     googleAuthCallback(@CurrentUser() user: User, @Res() res: Response) {
       const { accessToken } = this.authService.issueTokenFor(user);
       const frontendUrl = this.configService.get<string>('asksorsuUrl');
-      // eslint-disable-next-line -- security-node/detect-non-literal-redirect: target is the AskSorSU URL from server config, not user input
+      // eslint-disable-next-line security-node/detect-dangerous-redirects -- target is the AskSorSU URL from server config, not user input
       res.redirect(`${frontendUrl}/auth/callback?token=${accessToken}`);
     }
   }
