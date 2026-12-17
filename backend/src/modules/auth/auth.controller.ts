@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars -- the TypeScript-aware @typescript-eslint/no-unused-vars checks this file; the base rule misreads enum members, constructor parameter properties and parameter names in function types as unused */
 import {
     Controller, Post, Get, Body,
     UseGuards, HttpCode, HttpStatus, Res,
@@ -78,6 +79,7 @@ import {
     googleAuthCallback(@CurrentUser() user: User, @Res() res: Response) {
       const { accessToken } = this.authService.issueTokenFor(user);
       const frontendUrl = this.configService.get<string>('asksorsuUrl');
+      // eslint-disable-next-line -- security-node/detect-non-literal-redirect: target is the AskSorSU URL from server config, not user input
       res.redirect(`${frontendUrl}/auth/callback?token=${accessToken}`);
     }
   }

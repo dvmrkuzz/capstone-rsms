@@ -126,7 +126,7 @@ export default function DocumentRequestPage() {
       }))
       setSuccessData(res.data)
       setStep('success')
-      setTimeout(() => navigate('/'), 15000)
+      setTimeout(() => { navigate('/'); }, 15000)
     } catch {
       setError('Submission failed. Please try again.')
     } finally {

@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars -- the TypeScript-aware @typescript-eslint/no-unused-vars checks this file; the base rule misreads enum members, constructor parameter properties and parameter names in function types as unused */
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Plus, Pencil, Trash2, HelpCircle, ChevronDown, ChevronUp } from 'lucide-react'
@@ -16,7 +17,7 @@ interface FAQ {
   createdAt: string
 }
 
-type FaqForm = { question: string; answer: string; category: string; sortOrder: number }
+interface FaqForm { question: string; answer: string; category: string; sortOrder: number }
 
 const EMPTY_FORM: FaqForm = { question: '', answer: '', category: '', sortOrder: 0 }
 
