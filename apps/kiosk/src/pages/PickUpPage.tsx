@@ -141,7 +141,7 @@ export default function PickUpPage() {
         trackingNumber: trackingCode.trim() || undefined,
       })
       setSuccessData(res.data)
-      setTimeout(() => navigate('/'), 15000)
+      setTimeout(() => { navigate('/'); }, 15000)
     } catch {
       setError('Submission failed. Please try again.')
     } finally {

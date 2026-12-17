@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars -- the TypeScript-aware @typescript-eslint/no-unused-vars checks this file; the base rule misreads enum members, constructor parameter properties and parameter names in function types as unused */
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { CheckCircle, Users, Clock, Hash, SkipForward, Undo2 } from 'lucide-react'
 import api from '../../lib/api'

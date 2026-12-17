@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars -- the TypeScript-aware @typescript-eslint/no-unused-vars checks this file; the base rule misreads enum members, constructor parameter properties and parameter names in function types as unused */
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, IsNull, MoreThan } from 'typeorm';
@@ -18,7 +19,7 @@ const KB_DIR = path.join(process.cwd(), 'knowledge-base');
 export class IngestionService implements OnModuleInit {
   private readonly logger = new Logger(IngestionService.name);
   private readonly embeddings = new XenovaEmbeddings();
-  private vectorStore: MemoryVectorStore | null = null;
+  private vectorStore?: MemoryVectorStore;
   private ready: Promise<void> | null = null;
 
   constructor(
@@ -117,7 +118,7 @@ export class IngestionService implements OnModuleInit {
   }
 
   isReady(): boolean {
-    return this.vectorStore !== null;
+    return this.vectorStore !== undefined;
   }
 
   private async loadKnowledgeBaseFiles(): Promise<Document[]> {
@@ -182,14 +183,21 @@ export class IngestionService implements OnModuleInit {
   }
 
   private async readFileText(fullPath: string): Promise<string> {
-    if (/\.pdf$/i.test(fullPath)) {
+    // Only files inside the bundled knowledge-base folder may be read.
+    const resolved = path.resolve(fullPath);
+    if (!resolved.startsWith(path.resolve(KB_DIR) + path.sep)) {
+      throw new Error(`Refusing to read outside the knowledge base: ${fullPath}`);
+    }
+    if (/\.pdf$/i.test(resolved)) {
       const { PDFParse } = await import('pdf-parse');
-      const buffer = fs.readFileSync(fullPath);
+      // eslint-disable-next-line -- security/detect-non-literal-fs-filename: path is checked to stay inside KB_DIR above
+      const buffer = fs.readFileSync(resolved);
       const parser = new PDFParse({ data: buffer });
       const result = await parser.getText();
       return result.text;
     }
-    return fs.readFileSync(fullPath, 'utf8');
+    // eslint-disable-next-line -- security/detect-non-literal-fs-filename: path is checked to stay inside KB_DIR above
+    return fs.readFileSync(resolved, 'utf8');
   }
 
   private async loadFaqs(): Promise<Document[]> {
